@@ -1,8 +1,9 @@
 import {readFile,mkdir,writeFile,rename,rm} from 'node:fs/promises';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {renderHero,renderProject,renderNow,renderTech,renderStats,renderSnake,xml} from './artwork.mjs';
+import {renderHero,renderProject,renderMore,renderNow,renderTech,renderStats,renderHeatmap,xml} from './artwork.mjs';
 import {validateSnapshot} from './github-data.mjs';
+import {selectProjects} from './projects.mjs';
 
 export const projectRoot=fileURLToPath(new URL('..',import.meta.url));
 
@@ -27,10 +28,15 @@ export function buildProfileFiles(profile,snapshot) {
   files['assets/header-mobile.svg']=renderHero(profile,{mobile:true});
   variants('assets/now',o=>renderNow(profile,o));
   variants('assets/tech',o=>renderTech(profile,o));
-  for(const project of profile.projects)variants(`assets/${project.name}`,o=>renderProject(project,o));
+  const selected=selectProjects(snapshot.repositories,profile.username).map(repo=>{
+    const override=profile.projects.find(project=>project.name===repo.name);
+    return {...repo,...(override?{displayName:override.displayName,description:override.description,cardLines:override.cardLines,art:override.art}:{})};
+  });
+  selected.forEach((project,i)=>variants(`assets/generated/project-${i+1}`,o=>renderProject(project,o)));
+  for(const dark of [false,true])files[`assets/more${dark?'-dark':''}.svg`]=renderMore({dark});
   variants('assets/generated/stats',o=>renderStats(snapshot,o));
-  variants('assets/generated/snake',o=>renderSnake(snapshot,o));
-  const projects=profile.projects.map(project=>`<a href="${xml(project.url)}">\n${picture(`assets/${project.name}`,`${project.displayName} — ${project.description}`,{width:380})}\n</a>`).join('\n');
+  variants('assets/generated/heatmap',o=>renderHeatmap(snapshot,o));
+  const projects=selected.map((project,i)=>`<a href="${xml(project.url)}">\n${picture(`assets/generated/project-${i+1}`,`${project.displayName||project.name}${project.fork?' (Fork)':''} — ${project.description||'查看公开仓库'}`,{width:340})}\n</a>`).join('\n');
   const date=new Date(snapshot.updatedAt).toISOString().slice(0,10);
   files['README.md']=`<!-- Generated from profile.json. Edit the configuration, then run npm run build. -->
 ${picture('assets/header',`${profile.displayName} — ${profile.typingText}`,{dark:false})}
@@ -40,6 +46,10 @@ ${profile.bio}
 ### Selected Projects
 
 ${projects}
+
+<p><a href="https://github.com/${profile.username}?tab=repositories" aria-label="More — 查看全部仓库">
+${picture('assets/more','More — 查看全部仓库',{width:160,responsive:false})}
+</a></p>
 
 ### Now & Exploring
 
@@ -53,9 +63,9 @@ ${picture('assets/generated/stats',`公开仓库 ${snapshot.publicRepos} · 本�
 
 <p><sub>公开仓库数含 Fork；Stars 仅统计本人公开非 Fork 仓库。贡献数以 GitHub 公开可见日历为准。更新：${date} UTC。</sub></p>
 
-### Contribution Snake
+### Contribution Heatmap
 
-${picture('assets/generated/snake',`公开贡献日历与游走的蛇；近一年公开可见贡献 ${snapshot.contributionTotal}；手机版显示最近 26 周。`)}
+${picture('assets/generated/heatmap',`真实公开贡献热力图；近一年公开可见贡献 ${snapshot.contributionTotal}；手机版显示最近 26 周。`)}
 
 <p><sub>Keep learning. Keep making little things.</sub></p>
 `;

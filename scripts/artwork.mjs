@@ -24,6 +24,38 @@ function tape(x,y,color=C.yellow,angle=-8) {
 function frame(w,h,t) {
   return rect(4,5,w-8,h-10,t.paper,`rx="5" stroke="${t.border}" stroke-width="1.5"`);
 }
+const textWidth=value=>[...value].reduce((n,c)=>n+(c===' '?.32:/[\x00-\x7f]/.test(c)?.58:1),0);
+function shorten(value,max){
+  const clean=String(value).replace(/\s+/g,' ').trim();
+  if(textWidth(clean)<=max)return clean;
+  let result='';
+  for(const c of clean){if(textWidth(result+c+'…')>max)break;result+=c;}
+  return result.trimEnd()+'…';
+}
+function wrap(value,max,count=2){
+  const chars=[...String(value).replace(/\s+/g,' ').trim()],result=[];
+  let line='';
+  for(let i=0;i<chars.length;i++){
+    if(textWidth(line+chars[i])>max){
+      if(result.length===count-1){result.push(shorten(line+chars.slice(i).join(''),max));return result;}
+      result.push(line.trim());line='';
+    }
+    line+=chars[i];
+  }
+  if(line)result.push(line.trim());
+  return result;
+}
+
+function icon(name,x,y,size=28){
+  const paths={
+    python:`<path d="M16 3h-5a5 5 0 0 0-5 5v4h12v2H5a4 4 0 0 0-4 4v3a5 5 0 0 0 5 5h3v-6a5 5 0 0 1 5-5h9V8a5 5 0 0 0-5-5z" fill="${C.blue}"/><circle cx="12" cy="7" r="1.4" fill="${C.cream}"/><path d="M16 29h5a5 5 0 0 0 5-5v-4H14v-2h13a4 4 0 0 0 4-4v-3a5 5 0 0 0-5-5h-3v6a5 5 0 0 1-5 5H9v7a5 5 0 0 0 5 5z" fill="${C.yellow}"/><circle cx="20" cy="25" r="1.4" fill="${C.ink}"/>`,
+    java:`<path d="M8 14h15v8a6 6 0 0 1-6 6h-3a6 6 0 0 1-6-6z" fill="${C.cream}" stroke="${C.ink}" stroke-width="2"/><path d="M23 16h2a4 4 0 0 1 0 8h-3M5 29h22" fill="none" stroke="${C.ink}" stroke-width="2" stroke-linecap="round"/><path d="M13 11c-5-5 7-5 2-10m5 10c-4-4 4-4 2-8" fill="none" stroke="${C.blue}" stroke-width="2" stroke-linecap="round"/>`,
+    llms:`<path d="M15 6c-7-7-15 4-10 9-6 6 1 16 8 11l3 3 3-3c7 5 14-5 8-11 5-5-3-16-10-9z" fill="${C.cream}" stroke="${C.ink}" stroke-width="1.8"/><path d="M16 7v19M8 12l8 5 8-5M8 22l8-5 8 5" fill="none" stroke="${C.ink}" stroke-width="1.5"/>${circle(16,17,3,C.blue)}${circle(8,12,2.5,C.pink)}${circle(24,22,2.5,C.yellow)}`,
+    agents:`<path d="M16 3v5M3 16H1m30 0h-2" stroke="${C.ink}" stroke-width="2" stroke-linecap="round"/>${circle(16,3,2,C.pink,`stroke="${C.ink}" stroke-width="1.5"`)}${rect(4,8,24,21,C.cream,`rx="6" stroke="${C.ink}" stroke-width="2"`)}${rect(8,13,16,8,C.blue,`rx="3"`)}${circle(12,17,1.5,C.cream)}${circle(20,17,1.5,C.cream)}<path d="M12 25h8" stroke="${C.ink}" stroke-width="2" stroke-linecap="round"/>`,
+    coding:`${rect(2,5,28,23,C.ink,`rx="3" stroke="${C.ink}" stroke-width="2"`)}<path d="M3 11h26" stroke="${C.cream}" stroke-width="1"/>${circle(6,8,1,C.pink)}${circle(10,8,1,C.yellow)}${circle(14,8,1,C.mint)}<path d="m8 17 4 4-4 4m8 0h8" fill="none" stroke="${C.mint}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`
+  };
+  return `<g data-icon="${name}" ${name==='python'?`stroke="${C.ink}" stroke-width=".6"`:''} transform="translate(${x} ${y}) scale(${size/32})">${paths[name]||paths.coding}</g>`;
+}
 
 export function renderHero(profile,{mobile=false}={}) {
   const w=mobile?400:840,h=mobile?268:300,x=mobile?24:34;
@@ -51,11 +83,20 @@ export function renderHero(profile,{mobile=false}={}) {
 }
 
 export function renderProject(project,{dark=false,mobile=false}={}) {
-  const w=mobile?320:400,h=128,t=theme(dark),explore=project.art==='explore',split=mobile?79:103,tx=split+16;
+  const w=mobile?320:400,h=132,t=theme(dark),explore=project.art==='explore',toolbar=project.art==='toolbar',split=mobile?70:87,tx=split+16;
   const art=explore?
     `<path d="M24 66h24m0 0V42h22m-22 24v25h22" fill="none" stroke="${C.ink}" stroke-width="3"/>${circle(24,66,9,C.yellow,`stroke="${C.ink}" stroke-width="2"`)}${circle(72,42,11,C.cream,`stroke="${C.ink}" stroke-width="2"`)}${circle(72,91,11,C.pink,`stroke="${C.ink}" stroke-width="2"`)}${circle(72,42,4,C.blue)}${circle(72,91,4,C.ink)}`:
-    `<g transform="rotate(-7 52 66)">${rect(14,40,76,47,C.yellow,`rx="5" stroke="${C.ink}" stroke-width="2"`)}${rect(22,48,60,19,C.cream,`rx="2" stroke="${C.ink}" stroke-width="1.5"`)}${circle(33,58,5,C.pink,`stroke="${C.ink}" stroke-width="2"`)}<path d="M45 58h10m8-4 6 4-6 4" fill="none" stroke="${C.ink}" stroke-width="2"/>${rect(34,75,34,12,C.mint,`stroke="${C.ink}" stroke-width="1.5"`)}</g>`;
-  return svg(w,h,project.displayName,project.description,`<defs><clipPath id="card"><rect x="4" y="5" width="${w-8}" height="118" rx="5"/></clipPath></defs><g color="${t.text}">${frame(w,h,t)}<g clip-path="url(#card)">${rect(5,6,split-5,116,explore?C.mint:C.pink)}<g transform="scale(${mobile?.75:1} 1)">${art}</g><path d="M${split} 5v118" stroke="${t.border}"/>${checker(5,108,split-5,15,8)}</g>${text(tx,35,project.displayName,mobile?18:19,'font-weight="750"')}${lines(tx,59,project.cardLines,14,22)}${text(tx,107,'DSH PLUGIN',11,`class="mono" letter-spacing="1.1" style="color:${t.muted}"`)}${text(w-27,107,'↗',18,`style="color:${dark?C.mint:C.blue}"`)}</g>`);
+    toolbar?`<g transform="rotate(-7 52 66)">${rect(14,40,76,47,C.yellow,`rx="5" stroke="${C.ink}" stroke-width="2"`)}${rect(22,48,60,19,C.cream,`rx="2" stroke="${C.ink}" stroke-width="1.5"`)}${circle(33,58,5,C.pink,`stroke="${C.ink}" stroke-width="2"`)}<path d="M45 58h10m8-4 6 4-6 4" fill="none" stroke="${C.ink}" stroke-width="2"/>${rect(34,75,34,12,C.mint,`stroke="${C.ink}" stroke-width="1.5"`)}</g>`:
+    `<g transform="rotate(-6 52 64)">${rect(22,36,61,57,C.cream,`rx="5" stroke="${C.ink}" stroke-width="2"`)}${rect(22,36,61,13,C.yellow,`stroke="${C.ink}" stroke-width="2"`)}<path d="m42 60-10 9 10 9m20-18 10 9-10 9m-8-23-5 27" fill="none" stroke="${C.blue}" stroke-width="3" stroke-linejoin="round"/></g>`;
+  const title=project.displayName||project.name,description=project.description||'一个正在生长的想法，点击查看仓库。';
+  const descLines=project.cardLines?project.cardLines.flatMap(line=>wrap(line,(w-tx-18)/14)).slice(0,2):wrap(description,(w-tx-18)/14);
+  const metadata=[shorten(project.language||'Repository',mobile?12:16),`☆ ${Number(project.stars||0).toLocaleString('en-US')}`,project.fork?'Fork':null].filter(Boolean).join('  ·  ');
+  return svg(w,h,title,description,`<defs><clipPath id="card"><rect x="4" y="5" width="${w-8}" height="122" rx="5"/></clipPath></defs><g color="${t.text}">${frame(w,h,t)}<g clip-path="url(#card)">${rect(5,6,split-5,120,explore?C.mint:toolbar?C.pink:C.yellow)}<g transform="translate(0 0) scale(${mobile?.65:.82} 1)">${art}</g><path d="M${split} 5v122" stroke="${t.border}"/>${checker(5,111,split-5,16,8)}</g>${text(tx,35,shorten(title,(w-tx-16)/18),18,'font-weight="750"')}${lines(tx,60,descLines,14,21)}${text(tx,110,metadata,mobile?10.5:11,`class="mono" style="color:${t.muted}"`)}${text(w-27,110,'↗',17,`style="color:${dark?C.mint:C.blue}"`)}</g>`);
+}
+
+export function renderMore({dark=false}={}){
+  const t=theme(dark);
+  return svg(168,44,'More — 查看全部仓库','打开全部 GitHub 仓库列表。',`<g color="${t.text}">${rect(5,7,158,33,dark?C.blue:C.ink,`rx="3"`)}${rect(2,3,158,33,t.paper,`rx="3" stroke="${t.border}" stroke-width="1.5"`)}${rect(3,4,6,31,C.mint)}${text(22,25,'MORE REPOS',12,'class="mono" font-weight="700" letter-spacing=".8"')}${text(135,26,'↗',19)}</g>`);
 }
 
 export function renderNow(profile,{dark=false,mobile=false}={}) {
@@ -64,14 +105,16 @@ export function renderNow(profile,{dark=false,mobile=false}={}) {
 }
 
 export function renderTech(profile,{mobile=false,dark=false}={}) {
-  const w=mobile?320:840,h=mobile?139:88,t=theme(dark);
-  let output=text(6,21,'LANGUAGES',mobile?14:11,`class="mono" letter-spacing="1.1" style="color:${t.muted}"`);
-  const chip=(x,y,label,color,width)=>`<g>${rect(x+2,y+2,width,30,C.ink)}${rect(x,y,width,30,color,`rx="2" stroke="${C.ink}" stroke-width="1.5"`)}<g color="${C.ink}">${text(x+12,y+21,label,14,'class="mono" font-weight="700"')}</g></g>`;
-  profile.languages.forEach((label,i)=>output+=chip(6+i*112,34,label,i?C.pink:C.yellow,100));
-  const ex=mobile?6:271,ey=mobile?92:21;
-  output+=text(ex,ey,'EXPLORING',mobile?14:11,`class="mono" letter-spacing="1.1" style="color:${t.muted}"`);
-  if(mobile) output+=text(ex,121,profile.exploring.join(' / '),14,'class="mono" font-weight="600"');
-  else profile.exploring.forEach((label,i)=>output+=chip(ex+i*173,34,label,i===0?C.mint:i===1?C.pink:C.cream,160));
+  const w=mobile?320:840,h=mobile?334:150,t=theme(dark);
+  const panel=(x,y,width,height,label,color)=>`${rect(x,y,width,height,t.paper,`rx="5" stroke="${t.border}" stroke-width="1.3"`)}${rect(x+17,y+18,9,9,color,`stroke="${t.border}" stroke-width="1" transform="rotate(-9 ${x+22} ${y+22})"`)}${text(x+36,y+27,label,12,'class="mono" font-weight="700" letter-spacing="1.3"')}<path d="M${x+17} ${y+40}h${width-34}" stroke="${t.border}" opacity=".3"/>`;
+  const chip=(x,y,label,name,color,width,height=58)=>`<g>${rect(x+2,y+3,width,height,C.ink,`rx="4"`)}${rect(x,y,width,height,color,`rx="4" stroke="${C.ink}" stroke-width="1.3"`)}${icon(name,x+10,y+(height-30)/2,30)}<g color="${C.ink}">${text(x+49,y+height/2+5,label,mobile?14:13,'class="mono" font-weight="700"')}</g></g>`;
+  let output=panel(4,6,mobile?312:248,mobile?117:138,'LANGUAGES',C.yellow);
+  const ex=mobile?4:269,ey=mobile?138:6;
+  output+=panel(ex,ey,mobile?312:567,mobile?190:138,'EXPLORING',C.mint);
+  const languageIcons={Python:'python',Java:'java'};
+  profile.languages.forEach((label,i)=>output+=chip(mobile?20+i*146:20+i*113,60,label,languageIcons[label]||'coding',i?C.pink:C.yellow,mobile?132:103,mobile?47:58));
+  const exploringIcons={'LLMs':'llms','AI Agents':'agents','Agent Coding':'coding'};
+  profile.exploring.forEach((label,i)=>output+=chip(mobile?20:287+i*177,mobile?192+i*42:60,label,exploringIcons[label]||'coding',[C.mint,C.pink,C.yellow][i%3],mobile?277:162,mobile?34:58));
   return svg(w,h,'Languages & Exploring',[...profile.languages,...profile.exploring].join(' / '),`<g color="${t.text}">${output}</g>`);
 }
 
@@ -82,8 +125,8 @@ export function renderStats(snapshot,{mobile=false,dark=false}={}) {
     `<g color="${t.text}">${metrics.map(([label,value,color],i)=>{const x=i*(cw+gap);return `${rect(x+2,6,cw-4,h-12,t.paper,`rx="4" stroke="${t.border}" stroke-width="1.2"`)}${rect(x+3,7,cw-6,5,color)}${text(x+(mobile?11:15),37,label,13,`class="mono" letter-spacing="${mobile?'.3':'1.1'}" font-weight="700"`)}${text(x+15,84,value,mobile?37:42,'font-weight="800"')}${circle(x+cw-23,78,mobile?7:10,color)}`;}).join('')}</g>`);
 }
 
-export function renderSnake(snapshot,{mobile=false,dark=false}={}) {
-  const w=mobile?320:840,h=mobile?253:245,t=theme(dark),DAY=86_400_000;
+export function renderHeatmap(snapshot,{mobile=false,dark=false}={}) {
+  const w=mobile?320:840,h=mobile?238:248,t=theme(dark),DAY=86_400_000;
   const allStart=Date.parse(`${snapshot.days[0].date}T00:00:00Z`);
   const end=Date.parse(`${snapshot.days.at(-1).date}T00:00:00Z`);
   const sunday=allStart-new Date(allStart).getUTCDay()*DAY;
@@ -91,30 +134,27 @@ export function renderSnake(snapshot,{mobile=false,dark=false}={}) {
   const columns=mobile?Math.min(26,allColumns):allColumns;
   const start=sunday+(allColumns-columns)*7*DAY;
   const days=snapshot.days.filter(day=>Date.parse(`${day.date}T00:00:00Z`)>=start);
-  const size=mobile?7:10,step=(w-68)/(columns-1),sx=34,sy=mobile?98:89,rowStep=16;
-  const colors=[t.empty,C.mint,'#4c9d91',C.blue,dark?'#a9b6ff':'#263d9a'];
-  const points=[];
-  for(let row=0;row<7;row++) for(let j=0;j<columns;j++) points.push([sx+(row%2?columns-1-j:j)*step,sy+row*rowStep]);
-  // Close outside the date grid, so the snake never jumps between loop endpoints.
-  points.push([points.at(-1)[0]+14,sy+6*rowStep],[points.at(-1)[0]+14,sy-18],[sx,sy-18],[sx,sy]);
-  const path=points.map((p,i)=>`${i?'L':'M'}${p[0].toFixed(2)} ${p[1]}`).join(' ')+' Z';
-  const segmentLengths=points.slice(1).map((p,i)=>Math.hypot(p[0]-points[i][0],p[1]-points[i][1]));
-  const length=segmentLengths.reduce((a,b)=>a+b,0),duration=mobile?40:64;
-  const range=`${new Date(start).toISOString().slice(0,10)} — ${snapshot.days.at(-1).date}`;
+  const sx=mobile?45:52,sy=mobile?99:98,size=mobile?7:11,rowStep=mobile?12:15,step=(w-sx-24-size)/(columns-1);
+  const colors=dark?[t.empty,'#245442','#2f8462','#65b994','#b7e5cc']:[t.empty,'#b6ddd1','#77bfab','#438f7e','#246353'];
+  const shownStart=days[0].date,range=`${shownStart} — ${snapshot.days.at(-1).date}`;
+  const monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  let lastMonth=-1,lastLabel=-Infinity;
+  const months=days.map(day=>{
+    const date=new Date(`${day.date}T00:00:00Z`),month=date.getUTCMonth();
+    if(month===lastMonth)return '';
+    lastMonth=month;
+    const col=Math.floor((date.getTime()-start)/(7*DAY)),x=sx+col*step;
+    if(x-lastLabel<30 || x>w-35)return '';
+    lastLabel=x;
+    return text(x,sy-10,monthNames[month],mobile?9:11,`class="mono" style="color:${t.muted}"`);
+  }).join('');
   const cells=days.map(day=>{
     const offset=Math.round((Date.parse(`${day.date}T00:00:00Z`)-start)/DAY),col=Math.floor(offset/7),row=offset%7;
     const px=sx+col*step,py=sy+row*rowStep;
-    let animation='';
-    if(day.count>0){
-      const index=row*columns+(row%2?columns-1-col:col),time=segmentLengths.slice(0,index).reduce((a,b)=>a+b,0)/length;
-      const key=Math.max(.001,Math.min(.998,time)).toFixed(5);
-      animation=`<animate class="motion" attributeName="fill" values="${colors[day.level]};${t.empty};${t.empty};${colors[day.level]}" keyTimes="0;${key};.99999;1" calcMode="discrete" dur="${duration}s" repeatCount="indefinite"/>`;
-    }
-    return `<rect x="${(px-size/2).toFixed(2)}" y="${py-size/2}" width="${size}" height="${size}" rx="2" fill="${colors[day.level]}" data-date="${day.date}" data-level="${day.level}"><title>${xml(day.date)}: ${day.count} contributions</title>${animation}</rect>`;
+    return `<rect x="${px.toFixed(2)}" y="${py}" width="${size}" height="${size}" rx="${mobile?1.5:2}" fill="${colors[day.level]}" stroke="${t.border}" stroke-opacity=".10" stroke-width=".6" data-date="${day.date}" data-level="${day.level}" data-weekday="${row}"><title>${xml(day.date)}: ${day.count} contributions</title></rect>`;
   }).join('');
-  return svg(w,h,'Contribution Snake',`${mobile?'最近 26 周':'近一年'}真实公开贡献日历。${range}；近一年总贡献 ${snapshot.contributionTotal}。粉色蛇身、黄色蛇头沿日历游走。`,
-    `<g color="${t.text}">${frame(w,h,t)}${text(22,32,'CONTRIBUTION SNAKE',15,'class="mono" font-weight="700" letter-spacing=".8"')}${text(22,55,`${mobile?'最近 26 周':'近一年'} · ${range}`,12,`style="color:${t.muted}"`)}<g class="motion">${cells}</g><g class="motion-static" data-calendar-static="true">${cells.replace(/<animate\b[^>]*\/>/g,'')}</g>
-    <g class="motion"><path d="${path}" pathLength="1000" fill="none" stroke="${C.pink}" stroke-width="${size+1}" stroke-linecap="round" stroke-dasharray="18 982"><animate attributeName="stroke-dashoffset" from="18" to="-982" dur="${duration}s" repeatCount="indefinite"/></path><g><animateMotion path="${path}" dur="${duration}s" rotate="auto" repeatCount="indefinite"/><rect x="-6" y="-6" width="13" height="12" rx="4" fill="${C.yellow}" stroke="${C.ink}" stroke-width="1"/><circle cx="3" cy="-2" r="1.2" fill="${C.ink}"/></g></g>
-    <g class="motion-static"><path d="M${sx} ${sy}h25" stroke="${C.pink}" stroke-width="10" stroke-linecap="round"/>${rect(sx+22,sy-6,13,12,C.yellow,`rx="4" stroke="${C.ink}"`)}${circle(sx+31,sy-2,1.2,C.ink)}</g>
-    ${text(22,h-22,snapshot.contributionTotal===0?'空白也是起点，慢慢积累。':'一点一点，让想法留下足迹。',13,`style="color:${t.muted}"`)}${[0,1,2,3,4].map((level,i)=>rect(w-94+i*13,h-31,9,9,colors[level],'rx="2"')).join('')}</g>`,`data-contributions="${snapshot.contributionTotal}"`);
+  const legendX=w-(mobile?128:156),legendY=h-(mobile?19:26);
+  return svg(w,h,'Contribution Heatmap',`${mobile?'最近 26 周':'近一年'}真实公开贡献热力图。${range}；近一年总贡献 ${snapshot.contributionTotal}。`,
+    `<g color="${t.text}">${frame(w,h,t)}${rect(21,22,9,9,C.mint,`stroke="${t.border}" transform="rotate(-8 25 26)"`)}${text(39,32,'CONTRIBUTIONS',14,'class="mono" font-weight="700" letter-spacing="1"')}${text(22,55,`${mobile?'最近 26 周':'近一年'} · ${range}`,mobile?10.5:12,`style="color:${t.muted}"`)}${months}${[[1,'Mon'],[3,'Wed'],[5,'Fri']].map(([row,label])=>text(mobile?16:20,sy+row*rowStep+size-1,label,mobile?9:10,`class="mono" style="color:${t.muted}"`)).join('')}<g data-calendar-static="true">${cells}</g>
+    ${text(22,h-(mobile?42:23),snapshot.contributionTotal===0?'空白也是起点，慢慢积累。':'一点一点，让想法留下足迹。',mobile?11:12,`style="color:${t.muted}"`)}${text(legendX-30,legendY+8,'Less',10,`class="mono" style="color:${t.muted}"`)}${[0,1,2,3,4].map((level,i)=>rect(legendX+i*14,legendY,10,10,colors[level],'rx="2"')).join('')}${text(legendX+74,legendY+8,'More',10,`class="mono" style="color:${t.muted}"`)}</g>`,`data-contributions="${snapshot.contributionTotal}"`);
 }

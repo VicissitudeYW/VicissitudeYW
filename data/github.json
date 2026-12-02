@@ -1,8 +1,109 @@
 {
   "username": "VicissitudeYW",
-  "updatedAt": "2026-12-02T02:45:00.621Z",
+  "updatedAt": "2026-12-02T03:18:10.550Z",
   "publicRepos": 9,
   "stars": 0,
+  "repositories": [
+    {
+      "name": "awesome-dsh-plugin",
+      "url": "https://github.com/VicissitudeYW/awesome-dsh-plugin",
+      "description": "A curated list of plugins for DeepSeek Harness (dsh) · DeepSeek Harness 插件精选列表",
+      "language": null,
+      "stars": 0,
+      "pushedAt": "2026-11-23T03:45:23Z",
+      "fork": true,
+      "archived": false,
+      "disabled": false
+    },
+    {
+      "name": "dsh-btw-explore",
+      "url": "https://github.com/VicissitudeYW/dsh-btw-explore",
+      "description": null,
+      "language": "JavaScript",
+      "stars": 0,
+      "pushedAt": "2026-11-25T11:11:48Z",
+      "fork": false,
+      "archived": false,
+      "disabled": false
+    },
+    {
+      "name": "dsh-message-toolbar",
+      "url": "https://github.com/VicissitudeYW/dsh-message-toolbar",
+      "description": "给每个消息增加「工具栏」",
+      "language": "JavaScript",
+      "stars": 0,
+      "pushedAt": "2026-11-25T07:29:03Z",
+      "fork": false,
+      "archived": false,
+      "disabled": false
+    },
+    {
+      "name": "hp-trackpoint-dataplatform",
+      "url": "https://github.com/VicissitudeYW/hp-trackpoint-dataplatform",
+      "description": "埋点数据平台",
+      "language": "TypeScript",
+      "stars": 0,
+      "pushedAt": "2025-03-03T05:10:02Z",
+      "fork": true,
+      "archived": false,
+      "disabled": false
+    },
+    {
+      "name": "LaterOn",
+      "url": "https://github.com/VicissitudeYW/LaterOn",
+      "description": "有价值的网页，留给 LaterOn。",
+      "language": "JavaScript",
+      "stars": 0,
+      "pushedAt": "2026-11-25T11:01:33Z",
+      "fork": true,
+      "archived": false,
+      "disabled": false
+    },
+    {
+      "name": "MyPaste",
+      "url": "https://github.com/VicissitudeYW/MyPaste",
+      "description": null,
+      "language": null,
+      "stars": 0,
+      "pushedAt": "2026-11-10T16:05:02Z",
+      "fork": true,
+      "archived": false,
+      "disabled": false
+    },
+    {
+      "name": "TravelArrangeMCP",
+      "url": "https://github.com/VicissitudeYW/TravelArrangeMCP",
+      "description": null,
+      "language": "Java",
+      "stars": 0,
+      "pushedAt": "2026-11-12T07:45:03Z",
+      "fork": false,
+      "archived": false,
+      "disabled": false
+    },
+    {
+      "name": "typora_plugin",
+      "url": "https://github.com/VicissitudeYW/typora_plugin",
+      "description": "Typora plugin. Feature enhancement tool | Typora 插件，功能增强工具",
+      "language": "JavaScript",
+      "stars": 0,
+      "pushedAt": "2026-10-24T10:18:47Z",
+      "fork": true,
+      "archived": false,
+      "disabled": false
+    },
+    {
+      "name": "VicissitudeYW",
+      "url": "https://github.com/VicissitudeYW/VicissitudeYW",
+      "description": null,
+      "language": "JavaScript",
+      "stars": 0,
+      "pushedAt": "2026-12-02T02:47:41Z",
+      "fork": false,
+      "archived": false,
+      "disabled": false
+    }
+  ],
   "contributionTotal": 0,
   "calendarRange": {
     "from": "2025-12-03",

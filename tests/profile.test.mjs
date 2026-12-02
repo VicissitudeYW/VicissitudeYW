@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {parsePublicCalendar, parseGraphqlCalendar, sumOwnedStars, validateSnapshot, fetchGithubSnapshot} from '../scripts/github-data.mjs';
-import {xml, renderSnake} from '../scripts/artwork.mjs';
+import {xml, renderHeatmap} from '../scripts/artwork.mjs';
 import {buildProfileFiles} from '../scripts/build-profile.mjs';
 import {updateProfile} from '../scripts/update-profile.mjs';
 import {mkdtemp,readFile,writeFile,rm} from 'node:fs/promises';
@@ -13,6 +13,7 @@ const html = `<h2 id="js-contribution-activity-description">3 contributions in t
 <td data-date="2026-11-26" id="day-2" data-level="2"></td><tool-tip for="day-2">3 contributions on November 26th.</tool-tip>`;
 function snapshot() {
   return {username:'VicissitudeYW',updatedAt:'2026-11-27T00:00:00Z',publicRepos:7,stars:0,contributionTotal:0,
+    repositories:['dsh-btw-explore','dsh-message-toolbar','TravelArrangeMCP','LaterOn','alpha','beta','VicissitudeYW'].map(name=>({name,url:`https://github.com/VicissitudeYW/${name}`,description:null,language:'JavaScript',stars:0,pushedAt:'2026-11-25T10:00:00Z',fork:name==='LaterOn',archived:false,disabled:false})),
     calendarRange:{from:'2025-11-23',to:'2026-11-26',kind:'public-calendar'},
     days:Array.from({length:369},(_,i)=>({date:new Date(Date.UTC(2025,10,23+i)).toISOString().slice(0,10),count:0,level:0})),
     sources:{profile:'https://api.github.com/users/VicissitudeYW',contributions:'https://github.com/users/VicissitudeYW/contributions'}};
@@ -82,38 +83,40 @@ test('refuses a calendar whose end is stale relative to its own collection time'
 test('escapes SVG text while preserving the requested emoji',()=>{
   assert.equal(xml(`Agent <Coding> & "Developer" 😉`),'Agent &lt;Coding&gt; &amp; &quot;Developer&quot; 😉');
 });
-test('a genuine empty calendar keeps empty dots and an animated idle snake',()=>{
-  const output=renderSnake(snapshot(),{mobile:true,dark:false});
-  assert.match(output,/<animateMotion/);
-  assert.match(output,/prefers-reduced-motion/);
+test('a genuine empty calendar keeps an entirely static empty heatmap',()=>{
+  const output=renderHeatmap(snapshot(),{mobile:true,dark:false});
+  assert.doesNotMatch(output,/<animate|snake/i);
+  assert.match(output,/CONTRIBUTIONS/);
   assert.match(output,/data-contributions="0"/);
   assert.doesNotMatch(output,/data-level="[1-4]"/);
 });
-test('reduced-motion calendar preserves the original activity without fill animations',()=>{
+test('static heatmap preserves original activity without duplicated dates or animations',()=>{
   const data=snapshot();
   data.days[0]={...data.days[0],count:2,level:1};
   data.contributionTotal=2;
-  const output=renderSnake(data);
-  const staticGrid=output.match(/<g[^>]*data-calendar-static[^>]*>([\s\S]*?)<\/g>/)?.[1];
-  assert.ok(staticGrid,'Reduced-motion users need a static contribution grid');
-  assert.match(staticGrid,/2 contributions/);
-  assert.doesNotMatch(staticGrid,/<animate\b/);
+  const output=renderHeatmap(data);
+  assert.match(output,/2 contributions/);
+  assert.equal([...output.matchAll(/data-date="2025-11-23"/g)].length,1);
+  assert.doesNotMatch(output,/<animate\b/);
 });
 
 test('retrieves every repository page before counting owned stars',async()=>{
   const owner={login:'VicissitudeYW'};
-  const page=Array.from({length:100},(_,i)=>({full_name:`VicissitudeYW/r${i}`,owner,private:false,fork:false,stargazers_count:1}));
+  const repo=(name,stars)=>({name,full_name:`VicissitudeYW/${name}`,html_url:`https://github.com/VicissitudeYW/${name}`,owner,private:false,fork:false,stargazers_count:stars,description:null,language:null,pushed_at:'2026-11-25T10:00:00Z',archived:false,disabled:false});
+  const page=Array.from({length:100},(_,i)=>repo(`r${i}`,1));
   const calendar=`<div data-from="2025-11-23 00:00:00 UTC" data-to="2026-11-26 23:59:59 UTC"><h2 id="js-contribution-activity-description">0 contributions in the last year</h2>`+snapshot().days.map((day,i)=>`<td data-date="${day.date}" id="d${i}" data-level="0"></td><tool-tip for="d${i}">No contributions on a date.</tool-tip>`).join('')+'</div>';
   const fetcher=async(url)=>{
     if(url.endsWith('/contributions'))return new Response(calendar);
     if(new URL(url).searchParams.get('page')==='1')return Response.json(page);
-    if(new URL(url).searchParams.get('page')==='2')return Response.json([{full_name:'VicissitudeYW/last',owner,private:false,fork:false,stargazers_count:2}]);
+    if(new URL(url).searchParams.get('page')==='2')return Response.json([repo('last',2)]);
     if(url==='https://api.github.com/users/VicissitudeYW')return Response.json({login:'VicissitudeYW',public_repos:101});
     throw new Error(`Unexpected request: ${url}`);
   };
   const data=await fetchGithubSnapshot('VicissitudeYW',{fetcher,token:'',now:new Date('2026-11-27T00:00:00Z')});
   assert.equal(data.publicRepos,101);
   assert.equal(data.stars,102);
+  assert.equal(data.repositories.length,101);
+  assert.equal(data.repositories.at(-1).name,'last');
 });
 
 test('does not publish metrics derived from a partial repository response',async()=>{

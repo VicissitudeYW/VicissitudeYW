@@ -3,6 +3,7 @@ import {readFile,readdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {buildProfileFiles,projectRoot} from './build-profile.mjs';
 import {validateSnapshot} from './github-data.mjs';
+import {selectProjects} from './projects.mjs';
 
 const profile=JSON.parse(await readFile(join(projectRoot,'profile.json'),'utf8'));
 const snapshot=validateSnapshot(JSON.parse(await readFile(join(projectRoot,'data/github.json'),'utf8')));
@@ -19,7 +20,10 @@ for(const [name,content]of Object.entries(expected)){
 const readme=expected['README.md'];
 for(const match of readme.matchAll(/(?:src|srcset)="([^"]+)"/g))assert.ok(expected[match[1]],`Broken image: ${match[1]}`);
 const links=[...readme.matchAll(/href="([^"]+)"/g)].map(m=>m[1]);
-assert.deepEqual(links,profile.projects.map(project=>project.url));
+const projects=selectProjects(snapshot.repositories,profile.username);
+assert.deepEqual(links,[...projects.map(project=>project.url),`https://github.com/${profile.username}?tab=repositories`]);
+assert.match(readme,/Contribution Heatmap/);
+assert.doesNotMatch(readme,/snake/i);
 assert.doesNotMatch(readme,/<script\b|<iframe\b|style=|mailto:|\[your name\]/i);
 assert.equal((readme.match(/^### /gm)||[]).length,4);
 const workflow=await readFile(join(projectRoot,'.github/workflows/update-profile.yml'),'utf8');
@@ -28,7 +32,7 @@ assert.match(workflow,/workflow_dispatch:/);
 assert.match(workflow,/contents: write/);
 assert.match(workflow,/git add README\.md assets data\/github\.json/);
 assert.ok(!(await readdir(projectRoot)).includes('node_modules'),'Production dependencies are not needed');
-console.log(`Profile check passed: ${Object.keys(expected).length-1} SVGs, responsive image references, 2 project links, real-data snapshot, pinned workflow actions.`);
+console.log(`Profile check passed: ${Object.keys(expected).length-1} SVGs, responsive image references, ${projects.length} project links + More, real-data snapshot, pinned workflow actions.`);
 if(process.argv.includes('--online')){
   for(const url of links){
     const response=await fetch(url,{method:'GET',headers:{'User-Agent':'VicissitudeYW-Profile-Builder'},signal:AbortSignal.timeout(30_000)});

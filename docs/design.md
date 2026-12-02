@@ -9,7 +9,8 @@
 - 显示名为 `VicissitudeYW`，打字机文字为 `Agent Coding Developer 😉`。
 - 中文简介、英文小标题；不增加博客、邮箱或其他社交账号。
 - 技术栈明确写 Python、Java；LLMs、AI Agents、Agent Coding 作为探索方向，不增加未经确认的框架熟练度。
-- 展示 `dsh-btw-explore` 和 `dsh-message-toolbar`，介绍以各仓库当前公开 README 为依据。
+- 默认动态展示 4 个项目：排除 Profile 自身、归档及 disabled 仓库，原创优先，先取 Stars 前两名，再按最近代码推送补齐；原创不足时用活跃 Fork 补足并标注。More 打开全部仓库。
+- `dsh-btw-explore`、`dsh-message-toolbar`、`TravelArrangeMCP` 的中文介绍以已读取的公开 README 为依据，作为动态项目的文案 override。
 - 近况：正在学习 Agent 相关知识。
 
 ## 实现选择
@@ -20,8 +21,9 @@ GitHub 会清理 README HTML 中的脚本、内联样式及 class/id，因此不
 
 源码分工：
 
-- `profile.json`：正式文案、技术栈、项目链接和配色。
-- `scripts/artwork.mjs`：头图、项目卡、技术贴纸、便签、统计与真实贡献蛇图的 SVG 渲染。
+- `profile.json`：正式文案、技术栈、项目介绍 override 和配色。
+- `scripts/artwork.mjs`：头图、项目卡、图标贴纸、便签、统计与真实贡献热力图的 SVG 渲染。
+- `scripts/projects.mjs`：结合 Stars 与 `pushedAt` 的确定性选仓库规则，Fork 仅补足缺位。
 - `scripts/build-profile.mjs`：从配置生成静态配图与 README。
 - `scripts/github-data.mjs`：读取公开 GitHub 元数据和贡献日历，验证完整性。
 - `scripts/update-profile.mjs`：成功取得数据后更新数据快照、统计和贡献图。
@@ -32,15 +34,17 @@ GitHub 会清理 README HTML 中的脚本、内联样式及 class/id，因此不
 
 - 统计为公开仓库数、本人公开非 fork 仓库的累计 Stars、GitHub 公开贡献日历的近一年贡献。
 - 首次本地生成使用 GitHub 的公开 REST 和贡献日历；Actions 使用内置 `GITHUB_TOKEN` 查询，用户无需在聊天提供任何凭证。
-- 贡献蛇图的方格日期、等级和数量均来自真实数据；若贡献为 0，显示空格与游走的蛇，不填充演示记录。
-- SVG 内置打字机与蛇的动画，并为“减少动态效果”提供静态显示。
+- 贡献热力图的方格日期、等级和数量均来自真实数据；贡献为 0 时显示空格，不填充演示记录。桌面近一年，手机最近 26 周，带月份、星期和图例。
+- 只有头图包含打字机动画，并为“减少动态效果”提供静态显示；贡献区始终静态。
+- 项目卡以 340px 宽度放入 README，在约 719px 的 GitHub 内容栏中显示两列；手机自动纵向。
+- Languages 与 Exploring 为带描边的贴纸分组，Python、Java、LLMs、AI Agents、Agent Coding 各有自包含矢量图标，深浅色与手机均保留。
 - README 不保留预览中的暂停按钮：外链 SVG 以图片形式展示，交互按 GitHub 支持范围适配。
 
 ## 验收范围
 
 检查 XML、相对链接、配置与文案一致性、数据来源和失败不覆盖机制；检查深浅色及 320/375 像素屏幕下的可读性；验证动画实际变化。
 
-本轮只制作本地可提交成果，不创建远程仓库、不推送、不修改另外两个项目。
+已按用户授权发布到同名 Profile 仓库；后续局部优化同步到该仓库，不修改其他项目。
 
 ## 依据
 
@@ -49,4 +53,4 @@ GitHub 会清理 README HTML 中的脚本、内联样式及 class/id，因此不
 - 主题配图：https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#specifying-the-theme-an-image-is-shown-to
 - 贡献日历：https://github.com/users/VicissitudeYW/contributions
 - 项目资料：https://github.com/VicissitudeYW/dsh-btw-explore / https://github.com/VicissitudeYW/dsh-message-toolbar
-- Context7 当前未提供可调用工具；以上约束以 GitHub 自身文档和源码交叉核对。
+- 2026-12-02 仓库列表字段与分页通过 Context7 `/websites/github_en_rest`、GitHub 官方参考和实际 REST 响应交叉核对。

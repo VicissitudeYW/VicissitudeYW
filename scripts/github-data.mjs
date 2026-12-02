@@ -61,6 +61,20 @@ export function validateSnapshot(data) {
   if (!data || !/^[\w-]+$/.test(data.username)) throw new Error('Invalid username');
   if (!Number.isFinite(Date.parse(data.updatedAt))) throw new Error('Invalid snapshot date');
   for (const metric of ['publicRepos','stars','contributionTotal']) nonnegative(data[metric],metric);
+  if (!Array.isArray(data.repositories) || data.repositories.length!==data.publicRepos) throw new Error('Incomplete repository metadata');
+  const names=new Set();
+  for(const repo of data.repositories){
+    if(!repo || typeof repo.name!=='string' || !/^[\w.-]+$/.test(repo.name) || ['.','..'].includes(repo.name))throw new Error('Invalid repository name');
+    const key=repo.name.toLowerCase();
+    if(names.has(key))throw new Error('Duplicate repository metadata');
+    names.add(key);
+    if(typeof repo.url!=='string' || repo.url!==`https://github.com/${data.username}/${repo.name}`)throw new Error('Invalid repository URL');
+    for(const field of ['description','language'])if(repo[field]!==null && typeof repo[field]!=='string')throw new Error(`Invalid repository ${field}`);
+    if(repo.pushedAt!==null && (typeof repo.pushedAt!=='string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(repo.pushedAt) || !Number.isFinite(Date.parse(repo.pushedAt))))throw new Error('Invalid repository pushed date');
+    for(const field of ['fork','archived','disabled'])if(typeof repo[field]!=='boolean')throw new Error(`Invalid repository ${field}`);
+    nonnegative(repo.stars,'repository stars');
+  }
+  if(data.stars!==data.repositories.filter(repo=>!repo.fork).reduce((total,repo)=>total+repo.stars,0))throw new Error('Repository stars contradict snapshot total');
   if (!Array.isArray(data.days) || data.days.length<365 || data.days.length>372) throw new Error('Incomplete calendar days');
   let previous;
   for (const day of data.days) {
@@ -128,5 +142,9 @@ export async function fetchGithubSnapshot(username,{token=process.env.GITHUB_TOK
     }
   }
   if (!calendar) calendar=parsePublicCalendar(await (await request(contributions)).text());
-  return validateSnapshot({username,updatedAt:now.toISOString(),publicRepos:user.public_repos,stars:sumOwnedStars(repos,username),contributionTotal:calendar.total,calendarRange:calendar.range,days:calendar.days,sources:{profile:api,contributions:calendarSource}});
+  const repositories=repos.map(repo=>{
+    if(repo.full_name!==`${username}/${repo.name}`)throw new Error('Invalid repository identity');
+    return {name:repo.name,url:repo.html_url,description:repo.description,language:repo.language,stars:repo.stargazers_count,pushedAt:repo.pushed_at,fork:repo.fork,archived:repo.archived,disabled:repo.disabled};
+  });
+  return validateSnapshot({username,updatedAt:now.toISOString(),publicRepos:user.public_repos,stars:sumOwnedStars(repos,username),repositories,contributionTotal:calendar.total,calendarRange:calendar.range,days:calendar.days,sources:{profile:api,contributions:calendarSource}});
 }

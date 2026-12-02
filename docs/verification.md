@@ -51,7 +51,7 @@ python scripts/check-svg.py
 
 验收截图与尺寸记录保存在 `.work/verification/`（不提交到 Profile 仓库）。
 
-## 待发布后验证
+## 首次制作时待发布后验证（历史）
 
 - 尚未创建公开同名仓库，未推送或更新用户 GitHub 页面。
 - GitHub Actions 尚未远程执行：`GITHUB_TOKEN` 的实际权限、GraphQL 路径、定时调度与自动提交仍需首次运行验收。
@@ -69,3 +69,16 @@ python scripts/check-svg.py
 - 公开访问时 GitHub 显示用户活动为私密；统计仅展示公开可见贡献，没有变更账号的隐私或活动设置。
 - 截图保存在本地忽略目录 `.work/verification/published-profile.jpg`，未提交缓存或临时任务清单。
 - 固定 SHA 的 workflow 配置、手动触发和每天 UTC 22:17 的计划保持不变；首次成功不代表后续调度永不延迟或失败。
+
+## 2026-12-02 三处优化验收
+
+- Projects 改为动态四仓库与原生 More 链接，默认原创优先并兼顾 Stars / 最近代码推送；Fork 仅补足缺位并明确标注。本轮选中 `dsh-btw-explore`、`dsh-message-toolbar`、`TravelArrangeMCP` 和 `LaterOn (Fork)`。
+- 新增完整且经过校验的公开仓库元数据。Stars 汇总必须与非 Fork 仓库相符；不完整列表、重复名称、外部仓库 URL、缺少字段等会拒绝发布。
+- 贡献区改为始终静态的热力图，带月份、星期、颜色图例和逐日真实数量。桌面近一年，手机最近 26 周。采集于 `2026-12-02T03:18:10.550Z`，365 天，公开可见贡献 0；没有添加示例数据。
+- Languages / Exploring 增加五个内嵌矢量图标，保留 Python / Java 及 LLMs / AI Agents / Agent Coding。没有外部图标请求或依赖。
+- 先补回归测试并确认新导出和模块缺失导致失败，再实现并运行：30 项测试全通过，36 张 SVG 严格 XML 通过；四项目与 More 链接均 HTTP 200；生成物与配置、快照一致。旧的 8 张固定项目 SVG 与 4 张蛇图已移除。
+- 浏览器检查 1000 / 815 / 375 / 320px × 深浅色共八种组合，10 张配图均加载；文档 scrollWidth 等于对应 clientWidth，无横向溢出；1000 / 815px 下项目两列，375 / 320px 下单列。额外查看了手机热力图尾部，月份、星期、图例均可见。
+- Python 黄色部分与黄色贴纸背景相近，视觉验收后补充细描边以保留双蛇轮廓。深色热力图等级采用由暗到亮的绿色。
+- Impeccable detector 仅提示预览页已有的 11px 文件路径字号；该处是辅助文件名，不是 Profile 正文，本轮不全局改字级。通用 README 检查器的安装/用法/许可证建议仍不适用于个人 Profile。
+- 检查后复核选择规则、数据失败保留旧文件、HTML/SVG 转义、链接及生成路径；未发现阻断本轮发布的问题。工作流及权限配置未改变。
+- 本地截图和尺寸记录位于 `.work/verification/refined-*`，不提交到仓库。线上结果在成功发布后另行补记。

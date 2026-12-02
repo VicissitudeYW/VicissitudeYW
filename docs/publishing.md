@@ -8,7 +8,7 @@
 2. 将本目录的 README、assets、data、profile.json、scripts、tests、package.json、.gitignore，以及 **.github/workflows/update-profile.yml** 放到该仓库。使用 Git 上传可以可靠保留隐藏目录 `.github`；仅复制 README 不够。
 3. README 和图片提交到 `main` 后，打开自己的个人主页查看。此设计装饰的是 README 区域，GitHub 的导航、头像、侧栏和原生置顶仓库仍由 GitHub 管理。
 4. 打开仓库 **Actions → Update profile artwork → Run workflow**，手动运行一次。工作流使用仓库内置 `GITHUB_TOKEN`，无需额外创建个人 Token，也无需在聊天中发送任何凭证。
-5. 工作流通过并提交生成文件后，再确认个人主页里的图片、两个项目链接和贡献图。之后任务按 UTC 22:17（北京时间次日 06:17）计划运行；实际启动时间可能延后。
+5. 工作流通过并提交生成文件后，再确认个人主页里的图片、四个项目链接、More 和贡献图。之后任务按 UTC 22:17（北京时间次日 06:17）计划运行；实际启动时间可能延后。
 
 首次发布后，应确认 Actions 实际完成数据更新、文件校验与自动提交。若工作流无法推送，检查仓库的 Actions 权限或分支规则；不要为此关闭不相关的保护规则。
 
@@ -39,7 +39,9 @@ npm run check
 
 - 编辑 `profile.json`，然后运行 `npm run build`；README 与 SVG 是生成文件，不要只手改它们。
 - `languages` 为 Python、Java；`exploring` 表达正在探索的 LLMs、AI Agents 和 Agent Coding。
-- `projects` 控制两个卡片的名称、链接、简介与插画。`cardLines` 是配图的两行短介绍，保持简短；长文案需要重新检查手机端。
+- `projects` 保存指定仓库的名称、中文简介与插画 override，不控制入选名单；`cardLines` 是两行短介绍。当前三项介绍均有对应公开 README 依据。
+- 入选名单来自 `data/github.json` 的完整 `repositories`：排除 Profile 自身、归档及 disabled；原创仓库 Stars 前两名优先（同分按最近推送），再按 `pushedAt` 补原创到四个；原创不足才按推送时间补 Fork，并在卡片标注 Fork。少于四个合格仓库时展示实际数量。
+- More 为原生链接，打开 `https://github.com/VicissitudeYW?tab=repositories`。卡片使用固定 `project-1` 至 `project-4` 槽位，避免仓库名变更产生无限遗留文件。
 - `now` 是近况便签；`typingText` 是打字机标题。当前文案已按实际宽度验收，显著加长后请重新检查排版。
 - `profile.json` 中 `palette` 保留视觉参考色值；实际画笔颜色集中在 `scripts/artwork.mjs` 的 `C` 常量，当前不提供自动换肤功能。
 - 深浅色统计、项目卡和贡献图通过 README 的 `<picture>` 切换；头图刻意保留奶油色纸张，以延续已选定的复古风格。
@@ -51,9 +53,10 @@ npm run check
 | --- | --- |
 | `README.md` | 展示到 GitHub 个人主页的正式内容 |
 | `profile.json` | 个人文案、项目介绍和技术标签 |
-| `assets/` | 孟菲斯 SVG 配图；`generated/` 内为真实统计和贡献蛇图 |
-| `data/github.json` | 真实公开数据及采集时间、来源 |
+| `assets/` | 孟菲斯 SVG 配图；`generated/` 内为项目卡、真实统计和静态贡献热力图 |
+| `data/github.json` | 完整公开仓库元数据、贡献日历及采集时间、来源 |
 | `scripts/artwork.mjs` | SVG 视觉和动效实现 |
+| `scripts/projects.mjs` | 动态选择四个公开项目 |
 | `scripts/update-profile.mjs` | 请求并校验 GitHub 数据，再更新生成物 |
 | `.github/workflows/update-profile.yml` | 手动、定时及配置变更后的自动更新 |
 | `preview/index.html` | 本地验收页面，不是 GitHub Pages 站点 |

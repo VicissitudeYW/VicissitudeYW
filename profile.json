@@ -23,6 +23,13 @@
       "description": "在消息下方重答、编辑、翻译，选择一个回答继续聊。",
       "cardLines": ["重答、编辑、翻译，", "选择一个回答继续聊。"],
       "art": "toolbar"
+    },
+    {
+      "name": "TravelArrangeMCP",
+      "displayName": "TravelArrangeMCP",
+      "url": "https://github.com/VicissitudeYW/TravelArrangeMCP",
+      "description": "把多平台地点搜索与路线规划，通过 MCP 交给 Agent 调用。",
+      "cardLines": ["多平台地点搜索与路线规划，", "通过 MCP 交给 Agent 调用。"]
     }
   ],
   "palette": {

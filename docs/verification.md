@@ -84,4 +84,6 @@ python scripts/check-svg.py
 - 本地截图和尺寸记录位于 `.work/verification/refined-*`，不提交到仓库。
 - 首次优化提交 `ca77c40` 的远程 Actions 全部成功：https://github.com/VicissitudeYW/VicissitudeYW/actions/runs/46802681824 。自动刷新提交 `c8190e5` 已 fast-forward 同步，本次远程快照为 `2026-12-02T03:27:33.911Z`，贡献 134、活跃日期 24 天，替换了较早本地 0 值快照；后续以仓库最新快照为准。
 - 已在实际 GitHub 内容栏（719px）确认四卡两列、全部 10 张图片加载，More 实际点击进入全部仓库列表，并返回主页。线上热力图显示真实贡献色块。
-- 线上视觉核对发现图片链接内的换行空白产生细小下划线；先增加失败断言，再压紧链接内的图片标记，30 项测试、构建一致性与严格 XML 再次通过。最终截图待该修整发布后保存。
+- 线上视觉核对发现图片链接内的换行空白产生细小下划线；先增加失败断言，再压紧链接内的图片标记，30 项测试、构建一致性与严格 XML 再次通过。
+- 最终修整提交 `2fe5f65` 的远程工作流成功：https://github.com/VicissitudeYW/VicissitudeYW/actions/runs/46803403283 。自动提交 `6440bf7` 已 fast-forward 同步；快照贡献为 135，实际主页卡片与热力图均已显示该值。
+- 已再次确认线上 10 张图片全部加载、四个 340px 卡片两列、链接边缘无多余下划线，并保存最终截图 `.work/verification/published-refined-profile.jpg`。浏览器保留实际主页，临时 CSV 在全部完成后清理。

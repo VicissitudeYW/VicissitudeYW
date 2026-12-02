@@ -54,6 +54,7 @@ test('builds four fixed project slots and a real More link without stale snake a
   for(let i=1;i<=4;i++)assert.ok(files[`assets/generated/project-${i}.svg`]);
   assert.equal((readme.match(/width="340"/g)||[]).length,4);
   assert.match(readme,/Contribution Heatmap/);
+  assert.doesNotMatch(readme,/<a\b[^>]*>\s+<picture>|<\/picture>\s+<\/a>/,'Linked images must not underline surrounding whitespace');
   assert.ok(files['assets/generated/heatmap-mobile-dark.svg']);
   assert.doesNotMatch(Object.keys(files).join('\n'),/snake|assets\/dsh-/);
 });

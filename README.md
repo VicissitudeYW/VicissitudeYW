@@ -8,45 +8,12 @@
 
 ### Selected Projects
 
-<a href="https://github.com/VicissitudeYW/dsh-btw-explore">
-<picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/generated/project-1-mobile-dark.svg">
-  <source media="(max-width: 600px)" srcset="assets/generated/project-1-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/generated/project-1-dark.svg">
-  <img src="assets/generated/project-1.svg" alt="BTW Explore — 划词开启旁路对话，让追问沿自己的分支展开。" width="340">
-</picture>
-</a>
-<a href="https://github.com/VicissitudeYW/dsh-message-toolbar">
-<picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/generated/project-2-mobile-dark.svg">
-  <source media="(max-width: 600px)" srcset="assets/generated/project-2-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/generated/project-2-dark.svg">
-  <img src="assets/generated/project-2.svg" alt="Message Toolbar — 在消息下方重答、编辑、翻译，选择一个回答继续聊。" width="340">
-</picture>
-</a>
-<a href="https://github.com/VicissitudeYW/TravelArrangeMCP">
-<picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/generated/project-3-mobile-dark.svg">
-  <source media="(max-width: 600px)" srcset="assets/generated/project-3-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/generated/project-3-dark.svg">
-  <img src="assets/generated/project-3.svg" alt="TravelArrangeMCP — 把多平台地点搜索与路线规划，通过 MCP 交给 Agent 调用。" width="340">
-</picture>
-</a>
-<a href="https://github.com/VicissitudeYW/LaterOn">
-<picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/generated/project-4-mobile-dark.svg">
-  <source media="(max-width: 600px)" srcset="assets/generated/project-4-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/generated/project-4-dark.svg">
-  <img src="assets/generated/project-4.svg" alt="LaterOn (Fork) — 有价值的网页，留给 LaterOn。" width="340">
-</picture>
-</a>
+<a href="https://github.com/VicissitudeYW/dsh-btw-explore"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/generated/project-1-mobile-dark.svg"><source media="(max-width: 600px)" srcset="assets/generated/project-1-mobile.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/generated/project-1-dark.svg"><img src="assets/generated/project-1.svg" alt="BTW Explore — 划词开启旁路对话，让追问沿自己的分支展开。" width="340"></picture></a>
+<a href="https://github.com/VicissitudeYW/dsh-message-toolbar"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/generated/project-2-mobile-dark.svg"><source media="(max-width: 600px)" srcset="assets/generated/project-2-mobile.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/generated/project-2-dark.svg"><img src="assets/generated/project-2.svg" alt="Message Toolbar — 在消息下方重答、编辑、翻译，选择一个回答继续聊。" width="340"></picture></a>
+<a href="https://github.com/VicissitudeYW/TravelArrangeMCP"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/generated/project-3-mobile-dark.svg"><source media="(max-width: 600px)" srcset="assets/generated/project-3-mobile.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/generated/project-3-dark.svg"><img src="assets/generated/project-3.svg" alt="TravelArrangeMCP — 把多平台地点搜索与路线规划，通过 MCP 交给 Agent 调用。" width="340"></picture></a>
+<a href="https://github.com/VicissitudeYW/LaterOn"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/generated/project-4-mobile-dark.svg"><source media="(max-width: 600px)" srcset="assets/generated/project-4-mobile.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/generated/project-4-dark.svg"><img src="assets/generated/project-4.svg" alt="LaterOn (Fork) — 有价值的网页，留给 LaterOn。" width="340"></picture></a>
 
-<p><a href="https://github.com/VicissitudeYW?tab=repositories" aria-label="More — 查看全部仓库">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/more-dark.svg">
-  <img src="assets/more.svg" alt="More — 查看全部仓库" width="160">
-</picture>
-</a></p>
+<p><a href="https://github.com/VicissitudeYW?tab=repositories" aria-label="More — 查看全部仓库"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/more-dark.svg"><img src="assets/more.svg" alt="More — 查看全部仓库" width="160"></picture></a></p>
 
 ### Now & Exploring
 

@@ -7,12 +7,13 @@ import {selectProjects} from './projects.mjs';
 
 export const projectRoot=fileURLToPath(new URL('..',import.meta.url));
 
-function picture(base,alt,{responsive=true,dark=true,width=840}={}) {
+function picture(base,alt,{responsive=true,dark=true,width=840,inline=false}={}) {
   const sources=[];
   if(responsive && dark)sources.push(`<source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="${base}-mobile-dark.svg">`);
   if(responsive)sources.push(`<source media="(max-width: 600px)" srcset="${base}-mobile.svg">`);
   if(dark)sources.push(`<source media="(prefers-color-scheme: dark)" srcset="${base}-dark.svg">`);
-  return `<picture>\n  ${sources.join('\n  ')}\n  <img src="${base}.svg" alt="${xml(alt)}" width="${width}">\n</picture>`;
+  const markup=`<picture>\n  ${sources.join('\n  ')}\n  <img src="${base}.svg" alt="${xml(alt)}" width="${width}">\n</picture>`;
+  return inline?markup.replace(/>\s+</g,'><'):markup;
 }
 
 export function buildProfileFiles(profile,snapshot) {
@@ -36,7 +37,7 @@ export function buildProfileFiles(profile,snapshot) {
   for(const dark of [false,true])files[`assets/more${dark?'-dark':''}.svg`]=renderMore({dark});
   variants('assets/generated/stats',o=>renderStats(snapshot,o));
   variants('assets/generated/heatmap',o=>renderHeatmap(snapshot,o));
-  const projects=selected.map((project,i)=>`<a href="${xml(project.url)}">\n${picture(`assets/generated/project-${i+1}`,`${project.displayName||project.name}${project.fork?' (Fork)':''} — ${project.description||'查看公开仓库'}`,{width:340})}\n</a>`).join('\n');
+  const projects=selected.map((project,i)=>`<a href="${xml(project.url)}">${picture(`assets/generated/project-${i+1}`,`${project.displayName||project.name}${project.fork?' (Fork)':''} — ${project.description||'查看公开仓库'}`,{width:340,inline:true})}</a>`).join('\n');
   const date=new Date(snapshot.updatedAt).toISOString().slice(0,10);
   files['README.md']=`<!-- Generated from profile.json. Edit the configuration, then run npm run build. -->
 ${picture('assets/header',`${profile.displayName} — ${profile.typingText}`,{dark:false})}
@@ -47,9 +48,7 @@ ${profile.bio}
 
 ${projects}
 
-<p><a href="https://github.com/${profile.username}?tab=repositories" aria-label="More — 查看全部仓库">
-${picture('assets/more','More — 查看全部仓库',{width:160,responsive:false})}
-</a></p>
+<p><a href="https://github.com/${profile.username}?tab=repositories" aria-label="More — 查看全部仓库">${picture('assets/more','More — 查看全部仓库',{width:160,responsive:false,inline:true})}</a></p>
 
 ### Now & Exploring
 

@@ -1,0 +1,36 @@
+{
+  "username": "VicissitudeYW",
+  "displayName": "VicissitudeYW",
+  "typingText": "Agent Coding Developer 😉",
+  "bio": "哈喽 👋 我对 LLM 和 Agent 很感兴趣，平常喜欢用 Agent Coding 做些小玩具，把自己的想法一点点实现出来。欢迎一起交流～",
+  "languages": ["Python", "Java"],
+  "exploring": ["LLMs", "AI Agents", "Agent Coding"],
+  "now": "最近正在学习 Agent 相关知识。",
+  "nowTagline": "CURIOUS, AND STILL LEARNING.",
+  "projects": [
+    {
+      "name": "dsh-btw-explore",
+      "displayName": "BTW Explore",
+      "url": "https://github.com/VicissitudeYW/dsh-btw-explore",
+      "description": "划词开启旁路对话，让追问沿自己的分支展开。",
+      "cardLines": ["划词开启旁路对话，", "让追问沿自己的分支展开。"],
+      "art": "explore"
+    },
+    {
+      "name": "dsh-message-toolbar",
+      "displayName": "Message Toolbar",
+      "url": "https://github.com/VicissitudeYW/dsh-message-toolbar",
+      "description": "在消息下方重答、编辑、翻译，选择一个回答继续聊。",
+      "cardLines": ["重答、编辑、翻译，", "选择一个回答继续聊。"],
+      "art": "toolbar"
+    }
+  ],
+  "palette": {
+    "cream": "#fff4d9",
+    "ink": "#242128",
+    "pink": "#ef91b0",
+    "blue": "#4261d2",
+    "yellow": "#f5ca4c",
+    "mint": "#71c5b4"
+  }
+}

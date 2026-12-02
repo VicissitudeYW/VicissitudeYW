@@ -1,0 +1,57 @@
+name: Update profile artwork
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 22 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'profile.json'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'package.json'
+      - '.github/workflows/update-profile.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: profile-artwork
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.repository == 'VicissitudeYW/VicissitudeYW'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Check out profile
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Test data handling
+        run: node --test
+      - name: Refresh public data and artwork
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/update-profile.mjs
+      - name: Check generated profile
+        run: node scripts/check-profile.mjs
+      - name: Validate SVG XML
+        run: python3 scripts/check-svg.py
+      - name: Commit changed artwork
+        run: |
+          git add README.md assets data/github.json
+          if git diff --cached --quiet; then
+            echo "Profile is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: refresh profile artwork"
+          git push

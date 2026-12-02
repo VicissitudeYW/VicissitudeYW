@@ -1,30 +1,15 @@
 {
   "username": "VicissitudeYW",
-  "updatedAt": "2026-12-02T02:41:44.112Z",
+  "updatedAt": "2026-12-02T02:45:00.621Z",
   "publicRepos": 9,
   "stars": 0,
   "contributionTotal": 0,
   "calendarRange": {
-    "from": "2025-11-30",
+    "from": "2025-12-03",
     "to": "2026-12-02",
-    "kind": "public-calendar"
+    "kind": "graphql-window"
   },
   "days": [
-    {
-      "date": "2025-11-30",
-      "count": 0,
-      "level": 0
-    },
-    {
-      "date": "2025-12-01",
-      "count": 0,
-      "level": 0
-    },
-    {
-      "date": "2025-12-02",
-      "count": 0,
-      "level": 0
-    },
     {
       "date": "2025-12-03",
       "count": 0,
@@ -1853,6 +1838,6 @@
   ],
   "sources": {
     "profile": "https://api.github.com/users/VicissitudeYW",
-    "contributions": "https://github.com/users/VicissitudeYW/contributions"
+    "contributions": "https://api.github.com/graphql"
   }
 }

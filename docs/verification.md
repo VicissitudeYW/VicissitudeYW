@@ -57,3 +57,15 @@ python scripts/check-svg.py
 - GitHub Actions 尚未远程执行：`GITHUB_TOKEN` 的实际权限、GraphQL 路径、定时调度与自动提交仍需首次运行验收。
 - 未实测 GitHub 在线渲染、图片缓存更新延迟和不同客户端的最终显示。
 - 没有真实 iOS/Android 设备验收。动效不含 JavaScript，但若客户端禁用 SVG 动画，可能以静态帧显示。
+
+
+## 2026-12-02 发布验收
+
+- 已上传至公开同名仓库 `VicissitudeYW/VicissitudeYW` 的 `main` 分支，首次提交 `0d21b0271fcc7255e2880d1ad3d7c8828a10ddfe`。远程初始为空，未覆盖任何已有提交。
+- 发布前重新运行 22 项测试、26 张 SVG 严格 XML、资源一致性和两个项目在线链接检查，均通过。
+- 首次远程工作流由 push 自动触发且全部步骤成功，包括真实数据更新、校验和自动提交；运行记录：https://github.com/VicissitudeYW/VicissitudeYW/actions/runs/46797364176 。
+- 已在 GitHub 实际个人主页确认正式 README 显示，7 张配图均已加载，两个展示项目链接指向正确仓库。桌面当前内容栏中项目卡按可用宽度自动换行。
+- 本次线上检查没有再次模拟手机和深色主题；此前本地六种宽度/主题组合的验收记录保留在上文。
+- 公开访问时 GitHub 显示用户活动为私密；统计仅展示公开可见贡献，没有变更账号的隐私或活动设置。
+- 截图保存在本地忽略目录 `.work/verification/published-profile.jpg`，未提交缓存或临时任务清单。
+- 固定 SHA 的 workflow 配置、手动触发和每天 UTC 22:17 的计划保持不变；首次成功不代表后续调度永不延迟或失败。

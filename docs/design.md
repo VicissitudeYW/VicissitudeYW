@@ -8,6 +8,7 @@
 - 保留奶油、蓝、粉、黄、薄荷绿、粗线条、纸张与胶带拼贴；项目卡片保持紧凑。
 - 显示名为 `VicissitudeYW`，打字机文字为 `Agent Coding Developer 😉`。
 - 中文简介、英文小标题；不增加博客、邮箱或其他社交账号。
+- 完整简介作为静态正文并入头图，桌面与手机分别换行，并随行数增加高度；README 不再重复裸露简介段落。
 - 技术栈明确写 Python、Java；LLMs、AI Agents、Agent Coding 作为探索方向，不增加未经确认的框架熟练度。
 - 默认动态展示 4 个项目：排除 Profile 自身、归档及 disabled 仓库，原创优先，先取 Stars 前两名，再按最近代码推送补齐；原创不足时用活跃 Fork 补足并标注。More 打开全部仓库。
 - `dsh-btw-explore`、`dsh-message-toolbar`、`TravelArrangeMCP` 的中文介绍以已读取的公开 README 为依据，作为动态项目的文案 override。
@@ -34,6 +35,7 @@ GitHub 会清理 README HTML 中的脚本、内联样式及 class/id，因此不
 ## 数据与动效
 
 - 统计为公开仓库数、本人公开非 fork 仓库的累计 Stars、GitHub 公开贡献日历的近一年贡献。
+- 统计卡下方不再展示计数口径与更新日期说明；口径保留在本文，快照采集时间保存在 `data/github.json` 的 `updatedAt`。
 - 首次本地生成使用 GitHub 的公开 REST 和贡献日历；Actions 使用内置 `GITHUB_TOKEN` 查询，用户无需在聊天提供任何凭证。
 - 贡献热力图的方格日期、等级和数量均来自真实数据；贡献为 0 时显示空格，不填充演示记录。桌面近一年，手机最近 26 周，带月份、星期和图例。
 - 只有头图包含打字机动画，并为“减少动态效果”提供静态显示；贡献区始终静态。

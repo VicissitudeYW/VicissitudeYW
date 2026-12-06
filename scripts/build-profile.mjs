@@ -44,11 +44,8 @@ export function buildProfileFiles(profile,snapshot) {
   variants('assets/generated/heatmap',o=>renderHeatmap(snapshot,o));
   const projectLinks=selected.map((project,i)=>`<a href="${xml(project.url)}">${picture(`assets/generated/project-${i+1}`,`${project.displayName||project.name}${project.fork?' (Fork)':''} — ${project.description||'查看公开仓库'}`,{width:'50%',inline:true,compact:true})}</a>`);
   const projects=Array.from({length:Math.ceil(projectLinks.length/2)},(_,row)=>`<p>${projectLinks.slice(row*2,row*2+2).join('')}</p>`).join('\n\n');
-  const date=new Date(snapshot.updatedAt).toISOString().slice(0,10);
   files['README.md']=`<!-- Generated from profile.json. Edit the configuration, then run npm run build. -->
-${picture('assets/header',`${profile.displayName} — ${profile.typingText}`,{dark:false})}
-
-${profile.bio}
+${picture('assets/header',`${profile.displayName} — ${profile.typingText}；${profile.bio}`,{dark:false})}
 
 ### Selected Projects
 
@@ -63,8 +60,6 @@ ${picture('assets/tech',`主要语言：${profile.languages.join('、')}；正�
 ### GitHub Snapshot
 
 ${picture('assets/generated/stats',`公开仓库 ${snapshot.publicRepos} · 本人公开非 fork 仓库 Stars ${snapshot.stars} · 近一年公开可见贡献 ${snapshot.contributionTotal}`)}
-
-<p><sub>公开仓库数含 Fork；Stars 仅统计本人公开非 Fork 仓库。贡献数以 GitHub 公开可见日历为准。更新：${date} UTC。</sub></p>
 
 ### Contribution Heatmap
 

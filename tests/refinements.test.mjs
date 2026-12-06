@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {selectProjects} from '../scripts/projects.mjs';
 import {validateSnapshot} from '../scripts/github-data.mjs';
-import {renderHeatmap,renderTech,renderProject} from '../scripts/artwork.mjs';
+import {renderHero,renderHeatmap,renderTech,renderProject,xml} from '../scripts/artwork.mjs';
 import {buildProfileFiles} from '../scripts/build-profile.mjs';
 
 const username='VicissitudeYW';
@@ -98,4 +98,22 @@ test('compact cards preserve full English descriptions when separator spaces wra
     assert.ok(visibleText.includes('test'));
     assert.ok(!visibleText.includes(''));
   }
+});
+test('hero preserves the full introduction while README hides standalone bio and stats footnote',()=>{
+  for(const bio of [profile.bio,`${profile.bio} <更多想法> & "一起交流"`]){
+    for(const mobile of [false,true]){
+      const output=renderHero({...profile,bio},{mobile});
+      const group=output.match(/<g data-profile-bio="true">([\s\S]*?)<\/g>/)?.[1];
+      assert.ok(group,'Introduction must remain visible outside the typing animation');
+      const lineText=[...group.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map(match=>match[1]);
+      for(const line of lineText)assert.doesNotMatch(line,/^[，。]/,'Closing punctuation must not begin an introduction line');
+      const visible=lineText.join('');
+      assert.equal(visible.replace(/\s/g,''),xml(bio).replace(/\s/g,''));
+      assert.doesNotMatch(visible,/…/);
+    }
+  }
+  const readme=buildProfileFiles(profile,snapshot())['README.md'];
+  assert.ok(!readme.split('\n').includes(profile.bio));
+  assert.ok(readme.includes(xml(profile.bio)),'Image alt text must retain the full introduction');
+  assert.doesNotMatch(readme,/公开仓库数含 Fork|Stars 仅统计|贡献数以 GitHub|更新：/);
 });

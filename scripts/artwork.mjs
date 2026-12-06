@@ -60,7 +60,12 @@ function icon(name,x,y,size=28){
 }
 
 export function renderHero(profile,{mobile=false}={}) {
-  const w=mobile?400:840,h=mobile?268:300,x=mobile?24:34;
+  const w=mobile?400:840,x=mobile?24:34;
+  const bioSize=mobile?19:18.5,bioY=mobile?212:230,bioGap=mobile?29:28;
+  const bioParts=mobile?profile.bio.split(/(?<=[，。])/u):[profile.bio];
+  const bioLines=bioParts.flatMap(part=>wrap(part,(mobile?w-x*2:550)/bioSize,[...part].length||1));
+  const bioBottom=bioY+(bioLines.length-1)*bioGap;
+  const h=Math.max(mobile?388:340,bioBottom+81);
   const nameY=mobile?111:137,typeY=mobile?160:183,typeSize=mobile?19:23;
   const typingWidth=mobile?280:340;
   const steps=[...profile.typingText].length;
@@ -68,20 +73,21 @@ export function renderHero(profile,{mobile=false}={}) {
   const typingWidths=[0,...Array.from({length:steps+1},(_,i)=>(typingWidth*i/steps).toFixed(2)),typingWidth,0,0].join(';');
   const clipWidths=typingWidths.split(';').map(v=>Number(v)===typingWidth?typingWidth+12:v).join(';');
   let ornament=mobile?
-    `<path d="M340-22l90 47-22 67-90-47z" fill="${C.pink}" stroke="${C.ink}" stroke-width="2"/>${circle(366,34,22,C.yellow,`stroke="${C.ink}" stroke-width="2"`)}<path d="M319 230a25 25 0 1 1 50 0" fill="none" stroke="${C.blue}" stroke-width="16"/>${tape(260,211,C.mint,9)}${checker(310,250,90,20)}`:
+    `<path d="M340-22l90 47-22 67-90-47z" fill="${C.pink}" stroke="${C.ink}" stroke-width="2"/>${circle(366,34,22,C.yellow,`stroke="${C.ink}" stroke-width="2"`)}<path d="M319 ${h-50}a25 25 0 1 1 50 0" fill="none" stroke="${C.blue}" stroke-width="16"/>${tape(260,h-57,C.mint,9)}${checker(310,h-20,90,20)}`:
     `<path d="M715-60l180 70-85 236-180-70z" fill="${C.pink}" stroke="${C.ink}" stroke-width="2"/>
     <g transform="rotate(-9 710 187)">${rect(620,100,153,143,C.mint,`stroke="${C.ink}" stroke-width="2"`)}</g>
     <g transform="rotate(9 730 174)">${rect(661,104,135,139,C.cream,`stroke="${C.ink}" stroke-width="2"`)}<path d="M685 228v-49a36 36 0 0 1 72 0v49" fill="none" stroke="${C.blue}" stroke-width="24"/>${circle(782,111,28,C.pink,`stroke="${C.ink}" stroke-width="2"`)}</g>
     ${tape(686,92)}<g transform="rotate(7 751 46)">${rect(690,20,118,46,C.blue,`stroke="${C.ink}" stroke-width="2"`)}${text(702,39,'STAY CURIOUS',11,'fill="#fff4d9" style="color:#fff4d9" font-weight="700"')}${text(713,55,'BUILD THINGS',11,'style="color:#fff4d9" font-weight="700"')}</g>
-    <path d="M604 47l9-10 9 10 9-10 9 10" fill="none" stroke="${C.ink}" stroke-width="3"/>${circle(608,235,15,C.pink,`stroke="${C.ink}" stroke-width="2"`)}${text(596,244,'+',28,'font-weight="700"')}${checker(680,280,160,20)}`;
+    <path d="M604 47l9-10 9 10 9-10 9 10" fill="none" stroke="${C.ink}" stroke-width="3"/>${circle(608,235,15,C.pink,`stroke="${C.ink}" stroke-width="2"`)}${text(596,244,'+',28,'font-weight="700"')}${checker(680,h-20,160,20)}`;
   const typing=`<g color="${C.blue}">${text(x,typeY,profile.typingText,typeSize,`font-weight="700" textLength="${typingWidth}" lengthAdjust="spacingAndGlyphs" clip-path="url(#typingClip)"`)}<rect x="${x}" y="${typeY-typeSize+2}" width="2" height="${typeSize+4}" fill="${C.blue}"><animate attributeName="x" values="${typingWidths.split(';').map(v=>Number(v)+x).join(';')}" keyTimes="${typingTimes}" calcMode="discrete" dur="9s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur=".9s" repeatCount="indefinite"/></rect></g>`;
-  return svg(w,h,`${profile.displayName} — ${profile.typingText}`,'复古孟菲斯拼贴头图；打字机标题在减少动态效果时静态显示。',
+  return svg(w,h,`${profile.displayName} — ${profile.typingText}`,`${profile.bio} 复古孟菲斯拼贴头图；打字机标题在减少动态效果时静态显示。`,
     `<defs><clipPath id="typingClip"><rect x="${x}" y="${typeY-typeSize-4}" width="${typingWidth+12}" height="${typeSize+15}"><animate attributeName="width" values="${clipWidths}" keyTimes="${typingTimes}" calcMode="discrete" dur="9s" repeatCount="indefinite"/></rect></clipPath></defs>`+
     `<g color="${C.ink}">${rect(1,1,w-2,h-2,C.cream,`stroke="${C.ink}" stroke-width="2"`)}${rect(2,h-20,w-4,18,C.yellow)}${ornament}
     <g transform="rotate(-3 ${x+92} 38)">${rect(x+3,26,179,30,C.ink)}${rect(x,23,179,30,C.pink,`stroke="${C.ink}" stroke-width="2"`)}${text(x+12,43,'HELLO, GITHUB!',13,'letter-spacing="1.5" font-weight="700"')}</g>
     ${text(x,nameY,profile.displayName,mobile?38:57,'font-weight="900" letter-spacing="-2"')}${rect(x,nameY+12,mobile?140:180,7,C.mint,`stroke="${C.ink}" transform="rotate(-1 ${x} ${nameY+12})"`)}
     <g class="motion">${typing}</g><g class="motion-static" color="${C.blue}">${text(x,typeY,profile.typingText,typeSize,`font-weight="700" textLength="${typingWidth}" lengthAdjust="spacingAndGlyphs"`)}</g>
-    ${text(x,mobile?221:248,'SMALL IDEAS. REAL THINGS.',mobile?11:13,'letter-spacing="1.2"')}</g>`);
+    <g data-profile-bio="true">${lines(x,bioY,bioLines,bioSize,bioGap)}</g>
+    ${text(x,h-48,'SMALL IDEAS. REAL THINGS.',mobile?11:13,'letter-spacing="1.2"')}</g>`);
 }
 
 export function renderProject(project,{dark=false,mobile=false,compact=false}={}) {

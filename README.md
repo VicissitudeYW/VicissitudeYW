@@ -29,7 +29,7 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/generated/stats-mobile-dark.svg">
   <source media="(max-width: 600px)" srcset="assets/generated/stats-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/generated/stats-dark.svg">
-  <img src="assets/generated/stats.svg" alt="公开仓库 9 · 本人公开非 fork 仓库 Stars 0 · 近一年公开可见贡献 136" width="100%">
+  <img src="assets/generated/stats.svg" alt="公开仓库 9 · 本人公开非 fork 仓库 Stars 0 · 近一年公开可见贡献 137" width="100%">
 </picture>
 
 <p><sub>公开仓库数含 Fork；Stars 仅统计本人公开非 Fork 仓库。贡献数以 GitHub 公开可见日历为准。更新：2026-12-06 UTC。</sub></p>
@@ -40,7 +40,7 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/generated/heatmap-mobile-dark.svg">
   <source media="(max-width: 600px)" srcset="assets/generated/heatmap-mobile.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/generated/heatmap-dark.svg">
-  <img src="assets/generated/heatmap.svg" alt="真实公开贡献热力图；近一年公开可见贡献 136；手机版显示最近 26 周。" width="100%">
+  <img src="assets/generated/heatmap.svg" alt="真实公开贡献热力图；近一年公开可见贡献 137；手机版显示最近 26 周。" width="100%">
 </picture>
 
 <p><sub>Keep learning. Keep making little things.</sub></p>

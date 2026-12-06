@@ -4,13 +4,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VicissitudeYW · Profile Preview</title>
 <style>
-  :root{font-family:system-ui,"Microsoft YaHei",sans-serif;color-scheme:light dark;background:light-dark(#f2f3f5,#101217);color:light-dark(#242128,#fff4d9)}
+  :root{font-family:"PingFang SC","PingFang TC",-apple-system,BlinkMacSystemFont,"Microsoft YaHei","Segoe UI",sans-serif;color-scheme:light dark;background:light-dark(#f2f3f5,#101217);color:light-dark(#242128,#fff4d9)}
   *{box-sizing:border-box}body{margin:0;padding:20px}header{max-width:1000px;margin:0 auto 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}h1{font-size:18px;margin:0;margin-right:auto}label{font-size:13px;display:flex;align-items:center;gap:8px}select{font:inherit;padding:7px;border-radius:4px;border:1px solid light-dark(#aaa,#666);background:light-dark(#fff,#23252f);color:inherit}#stage{margin:auto;max-width:100%;width:1000px}iframe{display:block;border:0;width:100%;background:transparent;min-height:800px}footer{max-width:1000px;margin:18px auto;font-size:12px;opacity:.75;line-height:1.7}
 </style>
 <header>
   <h1>VicissitudeYW / Profile Preview</h1>
   <label>主题 <select id="theme"><option value="light">浅色</option><option value="dark">深色</option></select></label>
-  <label>宽度 <select id="width"><option value="1000">桌面</option><option value="815">GitHub 内容栏</option><option value="375">375px</option><option value="320">320px</option></select></label>
+  <label>宽度 <select id="width"><option value="1000">1000px（紧凑）</option><option value="1440">1440px（宽屏）</option><option value="815">GitHub 内容栏</option><option value="375">375px</option><option value="320">320px</option></select></label>
 </header>
 <main id="stage"><iframe id="profile" src="readme.html?theme=light" title="实际 README 与生成配图预览"></iframe></main>
 <footer>展示实际 README 和仓库内生成配图。GitHub 自身的导航、头像、侧栏与置顶仓库由 GitHub 管理；最终以发布后的 GitHub 页面为准。</footer>

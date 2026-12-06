@@ -52,11 +52,13 @@ test('builds four fixed project slots and a real More link without stale snake a
   assert.equal(links.length,5);
   assert.equal(links.at(-1),'https://github.com/VicissitudeYW?tab=repositories');
   for(let i=1;i<=4;i++)assert.ok(files[`assets/generated/project-${i}.svg`]);
-  assert.equal((readme.match(/width="340"/g)||[]).length,4);
+  assert.equal((readme.match(/width="50%"/g)||[]).length,4);
+  assert.match(readme,/Languages &amp; Exploring|Languages & Exploring/);
+  assert.doesNotMatch(readme,/Now & Exploring|assets\/now|近况便签/);
   assert.match(readme,/Contribution Heatmap/);
   assert.doesNotMatch(readme,/<a\b[^>]*>\s+<picture>|<\/picture>\s+<\/a>/,'Linked images must not underline surrounding whitespace');
   assert.ok(files['assets/generated/heatmap-mobile-dark.svg']);
-  assert.doesNotMatch(Object.keys(files).join('\n'),/snake|assets\/dsh-/);
+  assert.doesNotMatch(Object.keys(files).join('\n'),/snake|assets\/dsh-|assets\/now/);
 });
 test('heatmap preserves UTC weekday positions, true levels, and unique dates with labels',()=>{
   const data=snapshot();data.days[0]={...data.days[0],count:4,level:2};data.contributionTotal=4;
@@ -87,4 +89,13 @@ test('generic project cards use real metadata and escape long text',()=>{
   assert.doesNotMatch(output,/DSH PLUGIN|<script>/);
   assert.match(output,/&lt;script&gt;/);
   assert.match(output,/…/);
+});
+test('compact cards preserve full English descriptions when separator spaces wrap',()=>{
+  for(const dark of [false,true]){
+    const output=renderProject(repo('sample',{description:'counterintelligence counterintelligence test'}),{compact:true,dark});
+    const visibleText=[...output.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map(match=>match[1]);
+    assert.equal(visibleText.filter(value=>value==='counterintelligence').length,2);
+    assert.ok(visibleText.includes('test'));
+    assert.ok(!visibleText.includes(''));
+  }
 });

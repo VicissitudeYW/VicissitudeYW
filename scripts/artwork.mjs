@@ -3,15 +3,14 @@ export function xml(value) {
 }
 
 const C={cream:'#fff4d9',ink:'#242128',pink:'#ef91b0',blue:'#4261d2',yellow:'#f5ca4c',mint:'#71c5b4'};
-const sans="'Segoe UI','Microsoft YaHei',Arial,sans-serif";
-const mono="Consolas,'Liberation Mono',monospace";
+const sans="'PingFang SC','PingFang TC',-apple-system,BlinkMacSystemFont,'Microsoft YaHei','Segoe UI',sans-serif";
 const theme=dark=>({paper:dark?'#23252f':C.cream,text:dark?'#fff4d9':C.ink,muted:dark?'#c9c3b6':'#645e60',border:dark?'#aaa18f':C.ink,empty:dark?'#333844':'#e8e0cd'});
 const text=(x,y,value,size=16,extra='')=>`<text x="${x}" y="${y}" font-size="${size}" ${extra}>${xml(value)}</text>`;
 const rect=(x,y,w,h,fill,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${extra}/>`;
 const circle=(x,y,r,fill,extra='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${extra}/>`;
 const lines=(x,y,items,size=16,gap=24,extra='')=>items.map((item,i)=>text(x,y+i*gap,item,size,extra)).join('');
 function svg(w,h,title,description,content,extra='') {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="title desc" ${extra}><title id="title">${xml(title)}</title><desc id="desc">${xml(description)}</desc><style>text{font-family:${sans};fill:currentColor}.mono{font-family:${mono}}.motion-static{display:none}@media(prefers-reduced-motion:reduce){.motion{display:none}.motion-static{display:inline}}</style>${content}</svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="${sans}" role="img" aria-labelledby="title desc" ${extra}><title id="title">${xml(title)}</title><desc id="desc">${xml(description)}</desc><style>text{fill:currentColor}.motion-static{display:none}@media(prefers-reduced-motion:reduce){.motion{display:none}.motion-static{display:inline}}</style>${content}</svg>\n`;
 }
 function checker(x,y,width,height,size=10) {
   let output='';
@@ -33,16 +32,19 @@ function shorten(value,max){
   return result.trimEnd()+'…';
 }
 function wrap(value,max,count=2){
-  const chars=[...String(value).replace(/\s+/g,' ').trim()],result=[];
+  const tokens=String(value).replace(/\s+/g,' ').trim().match(/[A-Za-z0-9]+|./gu)||[];
+  const chars=tokens.flatMap(token=>textWidth(token)>max?[...token]:[token]),result=[];
   let line='';
   for(let i=0;i<chars.length;i++){
+    if(!line&&chars[i]===' ')continue;
     if(textWidth(line+chars[i])>max){
       if(result.length===count-1){result.push(shorten(line+chars.slice(i).join(''),max));return result;}
-      result.push(line.trim());line='';
+      if(line.trim())result.push(line.trim());
+      line='';
     }
-    line+=chars[i];
+    if(line||chars[i]!==' ')line+=chars[i];
   }
-  if(line)result.push(line.trim());
+  if(line.trim())result.push(line.trim());
   return result;
 }
 
@@ -70,44 +72,47 @@ export function renderHero(profile,{mobile=false}={}) {
     `<path d="M715-60l180 70-85 236-180-70z" fill="${C.pink}" stroke="${C.ink}" stroke-width="2"/>
     <g transform="rotate(-9 710 187)">${rect(620,100,153,143,C.mint,`stroke="${C.ink}" stroke-width="2"`)}</g>
     <g transform="rotate(9 730 174)">${rect(661,104,135,139,C.cream,`stroke="${C.ink}" stroke-width="2"`)}<path d="M685 228v-49a36 36 0 0 1 72 0v49" fill="none" stroke="${C.blue}" stroke-width="24"/>${circle(782,111,28,C.pink,`stroke="${C.ink}" stroke-width="2"`)}</g>
-    ${tape(686,92)}<g transform="rotate(7 751 46)">${rect(690,20,118,46,C.blue,`stroke="${C.ink}" stroke-width="2"`)}${text(702,39,'STAY CURIOUS',11,'fill="#fff4d9" class="mono" style="color:#fff4d9" font-weight="700"')}${text(713,55,'BUILD THINGS',11,'class="mono" style="color:#fff4d9" font-weight="700"')}</g>
+    ${tape(686,92)}<g transform="rotate(7 751 46)">${rect(690,20,118,46,C.blue,`stroke="${C.ink}" stroke-width="2"`)}${text(702,39,'STAY CURIOUS',11,'fill="#fff4d9" style="color:#fff4d9" font-weight="700"')}${text(713,55,'BUILD THINGS',11,'style="color:#fff4d9" font-weight="700"')}</g>
     <path d="M604 47l9-10 9 10 9-10 9 10" fill="none" stroke="${C.ink}" stroke-width="3"/>${circle(608,235,15,C.pink,`stroke="${C.ink}" stroke-width="2"`)}${text(596,244,'+',28,'font-weight="700"')}${checker(680,280,160,20)}`;
-  const typing=`<g color="${C.blue}">${text(x,typeY,profile.typingText,typeSize,`class="mono" font-weight="700" textLength="${typingWidth}" lengthAdjust="spacingAndGlyphs" clip-path="url(#typingClip)"`)}<rect x="${x}" y="${typeY-typeSize+2}" width="2" height="${typeSize+4}" fill="${C.blue}"><animate attributeName="x" values="${typingWidths.split(';').map(v=>Number(v)+x).join(';')}" keyTimes="${typingTimes}" calcMode="discrete" dur="9s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur=".9s" repeatCount="indefinite"/></rect></g>`;
+  const typing=`<g color="${C.blue}">${text(x,typeY,profile.typingText,typeSize,`font-weight="700" textLength="${typingWidth}" lengthAdjust="spacingAndGlyphs" clip-path="url(#typingClip)"`)}<rect x="${x}" y="${typeY-typeSize+2}" width="2" height="${typeSize+4}" fill="${C.blue}"><animate attributeName="x" values="${typingWidths.split(';').map(v=>Number(v)+x).join(';')}" keyTimes="${typingTimes}" calcMode="discrete" dur="9s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur=".9s" repeatCount="indefinite"/></rect></g>`;
   return svg(w,h,`${profile.displayName} — ${profile.typingText}`,'复古孟菲斯拼贴头图；打字机标题在减少动态效果时静态显示。',
     `<defs><clipPath id="typingClip"><rect x="${x}" y="${typeY-typeSize-4}" width="${typingWidth+12}" height="${typeSize+15}"><animate attributeName="width" values="${clipWidths}" keyTimes="${typingTimes}" calcMode="discrete" dur="9s" repeatCount="indefinite"/></rect></clipPath></defs>`+
     `<g color="${C.ink}">${rect(1,1,w-2,h-2,C.cream,`stroke="${C.ink}" stroke-width="2"`)}${rect(2,h-20,w-4,18,C.yellow)}${ornament}
-    <g transform="rotate(-3 ${x+92} 38)">${rect(x+3,26,179,30,C.ink)}${rect(x,23,179,30,C.pink,`stroke="${C.ink}" stroke-width="2"`)}${text(x+12,43,'HELLO, GITHUB!',13,'class="mono" letter-spacing="1.5" font-weight="700"')}</g>
+    <g transform="rotate(-3 ${x+92} 38)">${rect(x+3,26,179,30,C.ink)}${rect(x,23,179,30,C.pink,`stroke="${C.ink}" stroke-width="2"`)}${text(x+12,43,'HELLO, GITHUB!',13,'letter-spacing="1.5" font-weight="700"')}</g>
     ${text(x,nameY,profile.displayName,mobile?38:57,'font-weight="900" letter-spacing="-2"')}${rect(x,nameY+12,mobile?140:180,7,C.mint,`stroke="${C.ink}" transform="rotate(-1 ${x} ${nameY+12})"`)}
-    <g class="motion">${typing}</g><g class="motion-static" color="${C.blue}">${text(x,typeY,profile.typingText,typeSize,`class="mono" font-weight="700" textLength="${typingWidth}" lengthAdjust="spacingAndGlyphs"`)}</g>
-    ${text(x,mobile?221:248,'SMALL IDEAS. REAL THINGS.',mobile?11:13,'class="mono" letter-spacing="1.2"')}</g>`);
+    <g class="motion">${typing}</g><g class="motion-static" color="${C.blue}">${text(x,typeY,profile.typingText,typeSize,`font-weight="700" textLength="${typingWidth}" lengthAdjust="spacingAndGlyphs"`)}</g>
+    ${text(x,mobile?221:248,'SMALL IDEAS. REAL THINGS.',mobile?11:13,'letter-spacing="1.2"')}</g>`);
 }
 
-export function renderProject(project,{dark=false,mobile=false}={}) {
-  const w=mobile?320:400,h=132,t=theme(dark),explore=project.art==='explore',toolbar=project.art==='toolbar',split=mobile?70:87,tx=split+16;
+export function renderProject(project,{dark=false,mobile=false,compact=false}={}) {
+  const w=mobile?156:compact?260:400,h=mobile?224:compact?154:132,t=theme(dark),explore=project.art==='explore',toolbar=project.art==='toolbar',split=compact?58:87,tx=split+16;
   const art=explore?
     `<path d="M24 66h24m0 0V42h22m-22 24v25h22" fill="none" stroke="${C.ink}" stroke-width="3"/>${circle(24,66,9,C.yellow,`stroke="${C.ink}" stroke-width="2"`)}${circle(72,42,11,C.cream,`stroke="${C.ink}" stroke-width="2"`)}${circle(72,91,11,C.pink,`stroke="${C.ink}" stroke-width="2"`)}${circle(72,42,4,C.blue)}${circle(72,91,4,C.ink)}`:
     toolbar?`<g transform="rotate(-7 52 66)">${rect(14,40,76,47,C.yellow,`rx="5" stroke="${C.ink}" stroke-width="2"`)}${rect(22,48,60,19,C.cream,`rx="2" stroke="${C.ink}" stroke-width="1.5"`)}${circle(33,58,5,C.pink,`stroke="${C.ink}" stroke-width="2"`)}<path d="M45 58h10m8-4 6 4-6 4" fill="none" stroke="${C.ink}" stroke-width="2"/>${rect(34,75,34,12,C.mint,`stroke="${C.ink}" stroke-width="1.5"`)}</g>`:
     `<g transform="rotate(-6 52 64)">${rect(22,36,61,57,C.cream,`rx="5" stroke="${C.ink}" stroke-width="2"`)}${rect(22,36,61,13,C.yellow,`stroke="${C.ink}" stroke-width="2"`)}<path d="m42 60-10 9 10 9m20-18 10 9-10 9m-8-23-5 27" fill="none" stroke="${C.blue}" stroke-width="3" stroke-linejoin="round"/></g>`;
   const title=project.displayName||project.name,description=project.description||'一个正在生长的想法，点击查看仓库。';
-  const descLines=project.cardLines?project.cardLines.flatMap(line=>wrap(line,(w-tx-18)/14)).slice(0,2):wrap(description,(w-tx-18)/14);
-  const metadata=[shorten(project.language||'Repository',mobile?12:16),`☆ ${Number(project.stars||0).toLocaleString('en-US')}`,project.fork?'Fork':null].filter(Boolean).join('  ·  ');
-  return svg(w,h,title,description,`<defs><clipPath id="card"><rect x="4" y="5" width="${w-8}" height="122" rx="5"/></clipPath></defs><g color="${t.text}">${frame(w,h,t)}<g clip-path="url(#card)">${rect(5,6,split-5,120,explore?C.mint:toolbar?C.pink:C.yellow)}<g transform="translate(0 0) scale(${mobile?.65:.82} 1)">${art}</g><path d="M${split} 5v122" stroke="${t.border}"/>${checker(5,111,split-5,16,8)}</g>${text(tx,35,shorten(title,(w-tx-16)/18),18,'font-weight="750"')}${lines(tx,60,descLines,14,21)}${text(tx,110,metadata,mobile?10.5:11,`class="mono" style="color:${t.muted}"`)}${text(w-27,110,'↗',17,`style="color:${dark?C.mint:C.blue}"`)}</g>`);
+  const accent=explore?C.mint:toolbar?C.pink:C.yellow;
+  if(mobile){
+    const titleLines=wrap(title.replace(/([a-z])([A-Z])/g,'$1 $2'),(w-28)/16,2);
+    const descLines=wrap(project.cardLines?.join('')||description,(w-28)/15,4);
+    const metadata=[`☆ ${Number(project.stars||0).toLocaleString('en-US')}`,project.fork?'Fork':null].filter(Boolean).join('  ·  ');
+    return svg(w,h,title,description,`<defs><clipPath id="card"><rect x="4" y="5" width="${w-8}" height="${h-10}" rx="5"/></clipPath></defs><g color="${t.text}">${frame(w,h,t)}<g clip-path="url(#card)">${rect(5,6,w-10,36,accent)}<g transform="translate(2 -8) scale(.44)">${art}</g>${checker(w-58,26,54,16,8)}<path d="M5 42h${w-10}" stroke="${t.border}"/></g>${lines(14,65,titleLines,16,19,'font-weight="750"')}${lines(14,106,descLines,15,20)}${text(14,191,shorten(project.language||'Repository',(w-28)/12),12,`style="color:${t.muted}"`)}${text(14,209,shorten(metadata,(w-28)/12),12,`style="color:${t.muted}"`)}${text(w-29,24,'↗',17,`style="color:${C.ink}"`)}</g>`);
+  }
+  const descSize=compact?15:14,titleSize=compact?16:18;
+  const descLines=compact?wrap(project.cardLines?.join('')||description,(w-tx-16)/descSize,3):project.cardLines?project.cardLines.flatMap(line=>wrap(line,(w-tx-18)/descSize)).slice(0,2):wrap(description,(w-tx-18)/descSize);
+  const metadata=[shorten(project.language||'Repository',compact?12:16),`☆ ${Number(project.stars||0).toLocaleString('en-US')}`,project.fork?'Fork':null].filter(Boolean).join('  ·  ');
+  return svg(w,h,title,description,`<defs><clipPath id="card"><rect x="4" y="5" width="${w-8}" height="${h-10}" rx="5"/></clipPath></defs><g color="${t.text}">${frame(w,h,t)}<g clip-path="url(#card)">${rect(5,6,split-5,h-12,accent)}<g transform="scale(${compact?.55:.82} 1)">${art}</g><path d="M${split} 5v${h-10}" stroke="${t.border}"/>${checker(5,h-21,split-5,16,8)}</g>${text(tx,35,shorten(title,(w-tx-16)/titleSize),titleSize,'font-weight="750"')}${lines(tx,60,descLines,descSize,21)}${text(tx,h-22,metadata,compact?10.5:11,`style="color:${t.muted}"`)}${text(w-27,h-22,'↗',17,`style="color:${dark?C.mint:C.blue}"`)}</g>`);
 }
 
 export function renderMore({dark=false}={}){
   const t=theme(dark);
-  return svg(168,44,'More — 查看全部仓库','打开全部 GitHub 仓库列表。',`<g color="${t.text}">${rect(5,7,158,33,dark?C.blue:C.ink,`rx="3"`)}${rect(2,3,158,33,t.paper,`rx="3" stroke="${t.border}" stroke-width="1.5"`)}${rect(3,4,6,31,C.mint)}${text(22,25,'MORE REPOS',12,'class="mono" font-weight="700" letter-spacing=".8"')}${text(135,26,'↗',19)}</g>`);
-}
-
-export function renderNow(profile,{dark=false,mobile=false}={}) {
-  const t=theme(dark),w=mobile?320:400;
-  return svg(w,149,'Now — 最近在做什么',profile.now,`<g color="${t.text}">${rect(10,17,w-18,125,C.pink)}${rect(5,12,w-18,125,t.paper,`stroke="${t.border}" stroke-width="1.5"`)}${tape(w/2-29,3,C.mint,4)}${circle(28,42,4,C.blue)}${text(40,46,'NOW / 近况便签',14,'class="mono" font-weight="700"')}${text(24,83,profile.now,mobile?16:17,'font-weight="600"')}${text(24,113,profile.nowTagline,mobile?12:11,`class="mono" letter-spacing=".2" style="color:${t.muted}"`)}</g>`);
+  return svg(168,44,'More — 查看全部仓库','打开全部 GitHub 仓库列表。',`<g color="${t.text}">${rect(5,7,158,33,dark?C.blue:C.ink,`rx="3"`)}${rect(2,3,158,33,t.paper,`rx="3" stroke="${t.border}" stroke-width="1.5"`)}${rect(3,4,6,31,C.mint)}${text(22,25,'MORE REPOS',12,'font-weight="700" letter-spacing=".8"')}${text(135,26,'↗',19)}</g>`);
 }
 
 export function renderTech(profile,{mobile=false,dark=false}={}) {
   const w=mobile?320:840,h=mobile?334:150,t=theme(dark);
-  const panel=(x,y,width,height,label,color)=>`${rect(x,y,width,height,t.paper,`rx="5" stroke="${t.border}" stroke-width="1.3"`)}${rect(x+17,y+18,9,9,color,`stroke="${t.border}" stroke-width="1" transform="rotate(-9 ${x+22} ${y+22})"`)}${text(x+36,y+27,label,12,'class="mono" font-weight="700" letter-spacing="1.3"')}<path d="M${x+17} ${y+40}h${width-34}" stroke="${t.border}" opacity=".3"/>`;
-  const chip=(x,y,label,name,color,width,height=58)=>`<g>${rect(x+2,y+3,width,height,C.ink,`rx="4"`)}${rect(x,y,width,height,color,`rx="4" stroke="${C.ink}" stroke-width="1.3"`)}${icon(name,x+10,y+(height-30)/2,30)}<g color="${C.ink}">${text(x+49,y+height/2+5,label,mobile?14:13,'class="mono" font-weight="700"')}</g></g>`;
+  const panel=(x,y,width,height,label,color)=>`${rect(x,y,width,height,t.paper,`rx="5" stroke="${t.border}" stroke-width="1.3"`)}${rect(x+17,y+18,9,9,color,`stroke="${t.border}" stroke-width="1" transform="rotate(-9 ${x+22} ${y+22})"`)}${text(x+36,y+27,label,12,'font-weight="700" letter-spacing="1.3"')}<path d="M${x+17} ${y+40}h${width-34}" stroke="${t.border}" opacity=".3"/>`;
+  const chip=(x,y,label,name,color,width,height=58)=>`<g>${rect(x+2,y+3,width,height,C.ink,`rx="4"`)}${rect(x,y,width,height,color,`rx="4" stroke="${C.ink}" stroke-width="1.3"`)}${icon(name,x+10,y+(height-30)/2,30)}<g color="${C.ink}">${text(x+49,y+height/2+5,label,mobile?14:13,'font-weight="700"')}</g></g>`;
   let output=panel(4,6,mobile?312:248,mobile?117:138,'LANGUAGES',C.yellow);
   const ex=mobile?4:269,ey=mobile?138:6;
   output+=panel(ex,ey,mobile?312:567,mobile?190:138,'EXPLORING',C.mint);
@@ -122,7 +127,7 @@ export function renderStats(snapshot,{mobile=false,dark=false}={}) {
   const w=mobile?320:840,h=mobile?111:116,t=theme(dark),gap=mobile?10:16,cw=(w-gap*2)/3;
   const metrics=[['REPOS',snapshot.publicRepos,C.blue],['STARS',snapshot.stars,C.pink],['CONTRIBS',snapshot.contributionTotal,C.mint]];
   return svg(w,h,'GitHub Snapshot',`公开仓库 ${snapshot.publicRepos}，本人公开非 fork 仓库 Stars ${snapshot.stars}，近一年公开贡献 ${snapshot.contributionTotal}。`,
-    `<g color="${t.text}">${metrics.map(([label,value,color],i)=>{const x=i*(cw+gap);return `${rect(x+2,6,cw-4,h-12,t.paper,`rx="4" stroke="${t.border}" stroke-width="1.2"`)}${rect(x+3,7,cw-6,5,color)}${text(x+(mobile?11:15),37,label,13,`class="mono" letter-spacing="${mobile?'.3':'1.1'}" font-weight="700"`)}${text(x+15,84,value,mobile?37:42,'font-weight="800"')}${circle(x+cw-23,78,mobile?7:10,color)}`;}).join('')}</g>`);
+    `<g color="${t.text}">${metrics.map(([label,value,color],i)=>{const x=i*(cw+gap);return `${rect(x+2,6,cw-4,h-12,t.paper,`rx="4" stroke="${t.border}" stroke-width="1.2"`)}${rect(x+3,7,cw-6,5,color)}${text(x+(mobile?11:15),37,label,13,`letter-spacing="${mobile?'.3':'1.1'}" font-weight="700"`)}${text(x+15,84,value,mobile?37:42,'font-weight="800"')}${circle(x+cw-23,78,mobile?7:10,color)}`;}).join('')}</g>`);
 }
 
 export function renderHeatmap(snapshot,{mobile=false,dark=false}={}) {
@@ -146,7 +151,7 @@ export function renderHeatmap(snapshot,{mobile=false,dark=false}={}) {
     const col=Math.floor((date.getTime()-start)/(7*DAY)),x=sx+col*step;
     if(x-lastLabel<30 || x>w-35)return '';
     lastLabel=x;
-    return text(x,sy-10,monthNames[month],mobile?9:11,`class="mono" style="color:${t.muted}"`);
+    return text(x,sy-10,monthNames[month],mobile?9:11,`style="color:${t.muted}"`);
   }).join('');
   const cells=days.map(day=>{
     const offset=Math.round((Date.parse(`${day.date}T00:00:00Z`)-start)/DAY),col=Math.floor(offset/7),row=offset%7;
@@ -155,6 +160,6 @@ export function renderHeatmap(snapshot,{mobile=false,dark=false}={}) {
   }).join('');
   const legendX=w-(mobile?128:156),legendY=h-(mobile?19:26);
   return svg(w,h,'Contribution Heatmap',`${mobile?'最近 26 周':'近一年'}真实公开贡献热力图。${range}；近一年总贡献 ${snapshot.contributionTotal}。`,
-    `<g color="${t.text}">${frame(w,h,t)}${rect(21,22,9,9,C.mint,`stroke="${t.border}" transform="rotate(-8 25 26)"`)}${text(39,32,'CONTRIBUTIONS',14,'class="mono" font-weight="700" letter-spacing="1"')}${text(22,55,`${mobile?'最近 26 周':'近一年'} · ${range}`,mobile?10.5:12,`style="color:${t.muted}"`)}${months}${[[1,'Mon'],[3,'Wed'],[5,'Fri']].map(([row,label])=>text(mobile?16:20,sy+row*rowStep+size-1,label,mobile?9:10,`class="mono" style="color:${t.muted}"`)).join('')}<g data-calendar-static="true">${cells}</g>
-    ${text(22,h-(mobile?42:23),snapshot.contributionTotal===0?'空白也是起点，慢慢积累。':'一点一点，让想法留下足迹。',mobile?11:12,`style="color:${t.muted}"`)}${text(legendX-30,legendY+8,'Less',10,`class="mono" style="color:${t.muted}"`)}${[0,1,2,3,4].map((level,i)=>rect(legendX+i*14,legendY,10,10,colors[level],'rx="2"')).join('')}${text(legendX+74,legendY+8,'More',10,`class="mono" style="color:${t.muted}"`)}</g>`,`data-contributions="${snapshot.contributionTotal}"`);
+    `<g color="${t.text}">${frame(w,h,t)}${rect(21,22,9,9,C.mint,`stroke="${t.border}" transform="rotate(-8 25 26)"`)}${text(39,32,'CONTRIBUTIONS',14,'font-weight="700" letter-spacing="1"')}${text(22,55,`${mobile?'最近 26 周':'近一年'} · ${range}`,mobile?10.5:12,`style="color:${t.muted}"`)}${months}${[[1,'Mon'],[3,'Wed'],[5,'Fri']].map(([row,label])=>text(mobile?16:20,sy+row*rowStep+size-1,label,mobile?9:10,`style="color:${t.muted}"`)).join('')}<g data-calendar-static="true">${cells}</g>
+    ${text(22,h-(mobile?42:23),snapshot.contributionTotal===0?'空白也是起点，慢慢积累。':'一点一点，让想法留下足迹。',mobile?11:12,`style="color:${t.muted}"`)}${text(legendX-30,legendY+8,'Less',10,`style="color:${t.muted}"`)}${[0,1,2,3,4].map((level,i)=>rect(legendX+i*14,legendY,10,10,colors[level],'rx="2"')).join('')}${text(legendX+74,legendY+8,'More',10,`style="color:${t.muted}"`)}</g>`,`data-contributions="${snapshot.contributionTotal}"`);
 }

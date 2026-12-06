@@ -1,16 +1,18 @@
 import {readFile,mkdir,writeFile,rename,rm} from 'node:fs/promises';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {renderHero,renderProject,renderMore,renderNow,renderTech,renderStats,renderHeatmap,xml} from './artwork.mjs';
+import {renderHero,renderProject,renderMore,renderTech,renderStats,renderHeatmap,xml} from './artwork.mjs';
 import {validateSnapshot} from './github-data.mjs';
 import {selectProjects} from './projects.mjs';
 
 export const projectRoot=fileURLToPath(new URL('..',import.meta.url));
 
-function picture(base,alt,{responsive=true,dark=true,width=840,inline=false}={}) {
+function picture(base,alt,{responsive=true,dark=true,width='100%',inline=false,compact=false}={}) {
   const sources=[];
   if(responsive && dark)sources.push(`<source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="${base}-mobile-dark.svg">`);
   if(responsive)sources.push(`<source media="(max-width: 600px)" srcset="${base}-mobile.svg">`);
+  if(compact && dark)sources.push(`<source media="(max-width: 1150px) and (prefers-color-scheme: dark)" srcset="${base}-compact-dark.svg">`);
+  if(compact)sources.push(`<source media="(max-width: 1150px)" srcset="${base}-compact.svg">`);
   if(dark)sources.push(`<source media="(prefers-color-scheme: dark)" srcset="${base}-dark.svg">`);
   const markup=`<picture>\n  ${sources.join('\n  ')}\n  <img src="${base}.svg" alt="${xml(alt)}" width="${width}">\n</picture>`;
   return inline?markup.replace(/>\s+</g,'><'):markup;
@@ -27,17 +29,21 @@ export function buildProfileFiles(profile,snapshot) {
   };
   files['assets/header.svg']=renderHero(profile);
   files['assets/header-mobile.svg']=renderHero(profile,{mobile:true});
-  variants('assets/now',o=>renderNow(profile,o));
   variants('assets/tech',o=>renderTech(profile,o));
   const selected=selectProjects(snapshot.repositories,profile.username).map(repo=>{
     const override=profile.projects.find(project=>project.name===repo.name);
     return {...repo,...(override?{displayName:override.displayName,description:override.description,cardLines:override.cardLines,art:override.art}:{})};
   });
-  selected.forEach((project,i)=>variants(`assets/generated/project-${i+1}`,o=>renderProject(project,o)));
+  selected.forEach((project,i)=>{
+    const base=`assets/generated/project-${i+1}`;
+    variants(base,o=>renderProject(project,o));
+    for(const dark of [false,true])files[`${base}-compact${dark?'-dark':''}.svg`]=renderProject(project,{compact:true,dark});
+  });
   for(const dark of [false,true])files[`assets/more${dark?'-dark':''}.svg`]=renderMore({dark});
   variants('assets/generated/stats',o=>renderStats(snapshot,o));
   variants('assets/generated/heatmap',o=>renderHeatmap(snapshot,o));
-  const projects=selected.map((project,i)=>`<a href="${xml(project.url)}">${picture(`assets/generated/project-${i+1}`,`${project.displayName||project.name}${project.fork?' (Fork)':''} — ${project.description||'查看公开仓库'}`,{width:340,inline:true})}</a>`).join('\n');
+  const projectLinks=selected.map((project,i)=>`<a href="${xml(project.url)}">${picture(`assets/generated/project-${i+1}`,`${project.displayName||project.name}${project.fork?' (Fork)':''} — ${project.description||'查看公开仓库'}`,{width:'50%',inline:true,compact:true})}</a>`);
+  const projects=Array.from({length:Math.ceil(projectLinks.length/2)},(_,row)=>`<p>${projectLinks.slice(row*2,row*2+2).join('')}</p>`).join('\n\n');
   const date=new Date(snapshot.updatedAt).toISOString().slice(0,10);
   files['README.md']=`<!-- Generated from profile.json. Edit the configuration, then run npm run build. -->
 ${picture('assets/header',`${profile.displayName} — ${profile.typingText}`,{dark:false})}
@@ -50,9 +56,7 @@ ${projects}
 
 <p><a href="https://github.com/${profile.username}?tab=repositories" aria-label="More — 查看全部仓库">${picture('assets/more','More — 查看全部仓库',{width:160,responsive:false,inline:true})}</a></p>
 
-### Now & Exploring
-
-${picture('assets/now',profile.now,{width:400})}
+### Languages & Exploring
 
 ${picture('assets/tech',`主要语言：${profile.languages.join('、')}；正在探索：${profile.exploring.join('、')}`)}
 

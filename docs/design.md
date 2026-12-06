@@ -11,7 +11,8 @@
 - 技术栈明确写 Python、Java；LLMs、AI Agents、Agent Coding 作为探索方向，不增加未经确认的框架熟练度。
 - 默认动态展示 4 个项目：排除 Profile 自身、归档及 disabled 仓库，原创优先，先取 Stars 前两名，再按最近代码推送补齐；原创不足时用活跃 Fork 补足并标注。More 打开全部仓库。
 - `dsh-btw-explore`、`dsh-message-toolbar`、`TravelArrangeMCP` 的中文介绍以已读取的公开 README 为依据，作为动态项目的文案 override。
-- 近况：正在学习 Agent 相关知识。
+- 不再展示近况便签；项目后直接接 Languages / Exploring。
+- 设计内所有文字优先使用「苹方 PingFang SC」，再按设备回退至系统中文无衬线字体。
 
 ## 实现选择
 
@@ -22,7 +23,7 @@ GitHub 会清理 README HTML 中的脚本、内联样式及 class/id，因此不
 源码分工：
 
 - `profile.json`：正式文案、技术栈、项目介绍 override 和配色。
-- `scripts/artwork.mjs`：头图、项目卡、图标贴纸、便签、统计与真实贡献热力图的 SVG 渲染。
+- `scripts/artwork.mjs`：头图、项目卡、图标贴纸、统计与真实贡献热力图的 SVG 渲染。
 - `scripts/projects.mjs`：结合 Stars 与 `pushedAt` 的确定性选仓库规则，Fork 仅补足缺位。
 - `scripts/build-profile.mjs`：从配置生成静态配图与 README。
 - `scripts/github-data.mjs`：读取公开 GitHub 元数据和贡献日历，验证完整性。
@@ -36,8 +37,11 @@ GitHub 会清理 README HTML 中的脚本、内联样式及 class/id，因此不
 - 首次本地生成使用 GitHub 的公开 REST 和贡献日历；Actions 使用内置 `GITHUB_TOKEN` 查询，用户无需在聊天提供任何凭证。
 - 贡献热力图的方格日期、等级和数量均来自真实数据；贡献为 0 时显示空格，不填充演示记录。桌面近一年，手机最近 26 周，带月份、星期和图例。
 - 只有头图包含打字机动画，并为“减少动态效果”提供静态显示；贡献区始终静态。
-- 项目卡以 340px 宽度放入 README，在约 719px 的 GitHub 内容栏中显示两列；手机自动纵向。
+- 项目卡每行两张，每张占内容栏的 50%，链接间不插入空白，卡片素材自带边距形成间隔，避免 320px 屏幕因空白掉列；四张卡片各自保留链接，More 单独放在下方。
+- 项目卡分为桌面 400×132、紧凑横版 260×154、手机竖版 156×224 三种素材。1150px 以下采用紧凑横版，覆盖 GitHub 侧栏挤占正文的中等屏幕；600px 以下使用竖版。窄屏会重新排布标题、介绍和真实语言/Stars/Fork 信息，避免直接缩小横卡。英文单词整体换行，超长词才按字符拆开。
+- 头图、技术栈、统计、热力图均填充正文宽度，与项目区外沿对齐；不使用依赖自定义 CSS 的网页布局。
 - Languages 与 Exploring 为带描边的贴纸分组，Python、Java、LLMs、AI Agents、Agent Coding 各有自包含矢量图标，深浅色与手机均保留。
+- SVG 根节点统一声明苹方优先字体，标签与正文使用同一字体家族，通过字号、字重和留白区分层级。无苹方的设备使用回退字体；不附带字体文件。GitHub 原生导航、章节标题与 Markdown 正文由 GitHub 控制字体。
 - README 不保留预览中的暂停按钮：外链 SVG 以图片形式展示，交互按 GitHub 支持范围适配。
 
 ## 验收范围

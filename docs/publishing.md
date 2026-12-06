@@ -42,7 +42,9 @@ npm run check
 - `projects` 保存指定仓库的名称、中文简介与插画 override，不控制入选名单；`cardLines` 是两行短介绍。当前三项介绍均有对应公开 README 依据。
 - 入选名单来自 `data/github.json` 的完整 `repositories`：排除 Profile 自身、归档及 disabled；原创仓库 Stars 前两名优先（同分按最近推送），再按 `pushedAt` 补原创到四个；原创不足才按推送时间补 Fork，并在卡片标注 Fork。少于四个合格仓库时展示实际数量。
 - More 为原生链接，打开 `https://github.com/VicissitudeYW?tab=repositories`。卡片使用固定 `project-1` 至 `project-4` 槽位，避免仓库名变更产生无限遗留文件。
-- `now` 是近况便签；`typingText` 是打字机标题。当前文案已按实际宽度验收，显著加长后请重新检查排版。
+- 近况便签已移除；`typingText` 是打字机标题。当前文案显著加长后请重新检查排版。
+- 项目区为自适应双列，窄屏采用专用竖向素材；每张卡片都可独立打开仓库。
+- 配图字体在 `scripts/artwork.mjs` 统一以 `PingFang SC` 优先声明，不附带字体文件；设备未安装苹方时回退至系统无衬线字体。GitHub 原生章节标题与 Markdown 正文不支持自定义字体。
 - `profile.json` 中 `palette` 保留视觉参考色值；实际画笔颜色集中在 `scripts/artwork.mjs` 的 `C` 常量，当前不提供自动换肤功能。
 - 深浅色统计、项目卡和贡献图通过 README 的 `<picture>` 切换；头图刻意保留奶油色纸张，以延续已选定的复古风格。
 - 贡献图桌面版展示近一年，手机版展示最近 26 周；统计卡始终显示近一年公开可见贡献总数。

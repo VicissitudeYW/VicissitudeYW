@@ -5,8 +5,6 @@
   "bio": "哈喽 👋 我对 LLM 和 Agent 很感兴趣，平常喜欢用 Agent Coding 做些小玩具，把自己的想法一点点实现出来。欢迎一起交流～",
   "languages": ["Python", "Java"],
   "exploring": ["LLMs", "AI Agents", "Agent Coding"],
-  "now": "最近正在学习 Agent 相关知识。",
-  "nowTagline": "CURIOUS, AND STILL LEARNING.",
   "projects": [
     {
       "name": "dsh-btw-explore",

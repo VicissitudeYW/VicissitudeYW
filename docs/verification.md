@@ -131,3 +131,9 @@ python scripts/check-svg.py
 - 通用 README 检查器的一级标题、简介章节、安装、用法和许可证建议仍不适用于个人 Profile；简介继续保留在头图和 alt 中，没有添加无关项目模板。
 - 语言文字采用 SVG `textLength` 限制至图标右侧的可用宽度。浏览器实测 MDX、HTML、MATLAB 等宽标签，在桌面、紧凑、手机尺寸及深浅主题下共 36 张卡片均未溢出，最窄仍保留约 2.65px 右侧空间；桌面与手机预览中标签、图标和折线无重叠。
 - 布局与数据 Verifier、独立 Skeptic 完成只读复核。Skeptic 解析 24 张仓库卡片 SVG，并覆盖 3 种尺寸、2 种主题、11 种语言、4 种 Stars 值与 Fork 组合的 528 次渲染；图标映射、完整计数、边界、XML 和活动点数据均通过，无未关闭问题。
+
+## 2026-12-12 仓库卡片优化发布
+
+- 活跃度折线提交 `4524175` 与语言 / Stars 徽章提交 `0261fd2` 已推送到 `main`。推送触发的 `Update profile artwork` 第 15 次运行成功：https://github.com/VicissitudeYW/VicissitudeYW/actions/runs/48933615567 。
+- 已从 GitHub 实际 Profile 页面确认简介、四张两列项目卡、语言图标标签、Stars 星形标签、折线与 More 均正常显示；随后 Actions 生成远程快照提交 `1ecebfe`，最新公开贡献数为 161。远程 `main` 已 fast-forward 同步到本地。
+- L1：`49b9958` · 发布与线上验收记录。

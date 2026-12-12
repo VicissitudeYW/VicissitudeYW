@@ -28,6 +28,7 @@ GitHub 会清理 README HTML 中的脚本、内联样式及 class/id，因此不
 - `scripts/projects.mjs`：结合 Stars 与 `pushedAt` 的确定性选仓库规则，Fork 仅补足缺位。
 - `scripts/build-profile.mjs`：从配置生成静态配图与 README。
 - `scripts/github-data.mjs`：读取公开 GitHub 元数据和贡献日历，验证完整性。
+- `scripts/repository-activity.mjs`：完整读取展示仓库的默认分支提交，汇总最近 12 个 UTC 自然周的活动。
 - `scripts/update-profile.mjs`：成功取得数据后更新数据快照、统计和贡献图。
 - `.github/workflows/update-profile.yml`：手动与定时执行生成任务，仅在生成物有变化时提交。
 - `preview/`：供本地验收的 README 预览与维护说明，不作为 GitHub 首页发布入口。
@@ -41,6 +42,9 @@ GitHub 会清理 README HTML 中的脚本、内联样式及 class/id，因此不
 - 只有头图包含打字机动画，并为“减少动态效果”提供静态显示；贡献区始终静态。
 - 项目卡每行两张，每张占内容栏的 50%，链接间不插入空白，卡片素材自带边距形成间隔，避免 320px 屏幕因空白掉列；四张卡片各自保留链接，More 单独放在下方。
 - 项目卡分为桌面 400×132、紧凑横版 260×154、手机竖版 156×224 三种素材。1150px 以下采用紧凑横版，覆盖 GitHub 侧栏挤占正文的中等屏幕；600px 以下使用竖版。窄屏会重新排布标题、介绍和真实语言/Stars/Fork 信息，避免直接缩小横卡。英文单词整体换行，超长词才按字符拆开。
+- 每张项目卡底部显示近 12 周真实提交折线，卡片尺寸不变。数据来自公开 REST `repos/{owner}/{repo}/commits`：固定默认分支 HEAD 后，读取指定窗口的全部分页；按提交的 committer 日期归入 UTC 周日开始的自然周，最后一周截至采集时刻。包含所有贡献者的普通提交，排除 merge commits，与个人贡献热力图的口径不同。仅触发一次 push 或推送其他分支，不一定产生新的计数。
+- 折线在每张卡片内按该仓库最高周计数缩放，用于看最近变化，不能跨卡比较绝对量。12 个点和 `12w` 表示 12 周；图片 alt 与 SVG 描述保留总数和每周计数，真实零显示平线。源码与快照保留来源、窗口和计数，不保存提交作者、邮箱或消息。
+- 活动沿用每天 UTC 22:17（北京时间次日 06:17）的自动更新，也可手动运行原有工作流；不会在每次其他仓库 push 后立即刷新。GitHub 调度、统计与图片缓存可能延迟。任一活动请求失败、结构异常、重复提交，或读满 20 页（每页 100 条）仍未确认结束时，中止整轮更新并保留旧发布文件，避免把未知数据当成零；这一保守上限可完整计数至 1999 条。未采用可能返回 202 的仓库周统计接口。
 - 头图、技术栈、统计、热力图均填充正文宽度，与项目区外沿对齐；不使用依赖自定义 CSS 的网页布局。
 - Languages 与 Exploring 为带描边的贴纸分组，Python、Java、LLMs、AI Agents、Agent Coding 各有自包含矢量图标，深浅色与手机均保留。
 - SVG 根节点统一声明苹方优先字体，标签与正文使用同一字体家族，通过字号、字重和留白区分层级。无苹方的设备使用回退字体；不附带字体文件。GitHub 原生导航、章节标题与 Markdown 正文由 GitHub 控制字体。
@@ -60,3 +64,4 @@ GitHub 会清理 README HTML 中的脚本、内联样式及 class/id，因此不
 - 贡献日历：https://github.com/users/VicissitudeYW/contributions
 - 项目资料：https://github.com/VicissitudeYW/dsh-btw-explore / https://github.com/VicissitudeYW/dsh-message-toolbar
 - 2026-12-02 仓库列表字段与分页通过 Context7 `/websites/github_en_rest`、GitHub 官方参考和实际 REST 响应交叉核对。
+- 2026-12-12 提交列表与仓库周统计通过 Context7 `/websites/github_en_rest` 和 GitHub 官方 REST 文档交叉核对：https://docs.github.com/en/rest/commits/commits 与 https://docs.github.com/en/rest/metrics/statistics 。

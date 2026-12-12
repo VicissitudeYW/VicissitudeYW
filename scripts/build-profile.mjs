@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {renderHero,renderProject,renderMore,renderTech,renderStats,renderHeatmap,xml} from './artwork.mjs';
 import {validateSnapshot} from './github-data.mjs';
 import {selectProjects} from './projects.mjs';
+import {activitySummary} from './repository-activity.mjs';
 
 export const projectRoot=fileURLToPath(new URL('..',import.meta.url));
 
@@ -42,7 +43,7 @@ export function buildProfileFiles(profile,snapshot) {
   for(const dark of [false,true])files[`assets/more${dark?'-dark':''}.svg`]=renderMore({dark});
   variants('assets/generated/stats',o=>renderStats(snapshot,o));
   variants('assets/generated/heatmap',o=>renderHeatmap(snapshot,o));
-  const projectLinks=selected.map((project,i)=>`<a href="${xml(project.url)}">${picture(`assets/generated/project-${i+1}`,`${project.displayName||project.name}${project.fork?' (Fork)':''} — ${project.description||'查看公开仓库'}`,{width:'50%',inline:true,compact:true})}</a>`);
+  const projectLinks=selected.map((project,i)=>`<a href="${xml(project.url)}">${picture(`assets/generated/project-${i+1}`,[`${project.displayName||project.name}${project.fork?' (Fork)':''} — ${project.description||'查看公开仓库'}`,activitySummary(project.activity)].filter(Boolean).join('；'),{width:'50%',inline:true,compact:true})}</a>`);
   const projects=Array.from({length:Math.ceil(projectLinks.length/2)},(_,row)=>`<p>${projectLinks.slice(row*2,row*2+2).join('')}</p>`).join('\n\n');
   files['README.md']=`<!-- Generated from profile.json. Edit the configuration, then run npm run build. -->
 ${picture('assets/header',`${profile.displayName} — ${profile.typingText}；${profile.bio}`,{dark:false})}

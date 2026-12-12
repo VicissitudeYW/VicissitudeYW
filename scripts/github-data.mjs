@@ -1,3 +1,6 @@
+import {selectProjects} from './projects.mjs';
+import {fetchRepositoryActivity,validateRepositoryActivity} from './repository-activity.mjs';
+
 const DAY = 86_400_000;
 const levels = {NONE:0,FIRST_QUARTILE:1,SECOND_QUARTILE:2,THIRD_QUARTILE:3,FOURTH_QUARTILE:4};
 const nonnegative = (value, name) => {
@@ -73,6 +76,7 @@ export function validateSnapshot(data) {
     if(repo.pushedAt!==null && (typeof repo.pushedAt!=='string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(repo.pushedAt) || !Number.isFinite(Date.parse(repo.pushedAt))))throw new Error('Invalid repository pushed date');
     for(const field of ['fork','archived','disabled'])if(typeof repo[field]!=='boolean')throw new Error(`Invalid repository ${field}`);
     nonnegative(repo.stars,'repository stars');
+    if(repo.activity!==undefined)validateRepositoryActivity(repo.activity,data.username,repo.name,data.updatedAt);
   }
   if(data.stars!==data.repositories.filter(repo=>!repo.fork).reduce((total,repo)=>total+repo.stars,0))throw new Error('Repository stars contradict snapshot total');
   if (!Array.isArray(data.days) || data.days.length<365 || data.days.length>372) throw new Error('Incomplete calendar days');
@@ -106,11 +110,11 @@ export async function fetchGithubSnapshot(username,{token=process.env.GITHUB_TOK
   if (!/^[\w-]+$/.test(username)) throw new Error('Invalid GitHub username');
   const api=`https://api.github.com/users/${username}`;
   const contributions=`https://github.com/users/${username}/contributions`;
-  async function request(url,options={}) {
+  async function request(url,{allowStatuses=[],...options}={}) {
     const headers={'User-Agent':'VicissitudeYW-Profile-Builder','Accept-Language':'en-US','Accept':url.startsWith('https://api.github.com/')?'application/vnd.github+json':'text/html',...options.headers};
     if (token && new URL(url).hostname==='api.github.com') headers.Authorization=`Bearer ${token}`;
     const response=await fetcher(url,{...options,headers,signal:AbortSignal.timeout(30_000)});
-    if (!response.ok) throw new Error(`GitHub request failed (${response.status}): ${new URL(url).pathname}`);
+    if (!response.ok && !allowStatuses.includes(response.status)) throw new Error(`GitHub request failed (${response.status}): ${new URL(url).pathname}`);
     return response;
   }
   const user=await (await request(api)).json();
@@ -146,5 +150,10 @@ export async function fetchGithubSnapshot(username,{token=process.env.GITHUB_TOK
     if(repo.full_name!==`${username}/${repo.name}`)throw new Error('Invalid repository identity');
     return {name:repo.name,url:repo.html_url,description:repo.description,language:repo.language,stars:repo.stargazers_count,pushedAt:repo.pushed_at,fork:repo.fork,archived:repo.archived,disabled:repo.disabled};
   });
+  const activities=await Promise.allSettled(selectProjects(repositories,username).map(async repo=>{
+    repo.activity=await fetchRepositoryActivity(username,repo.name,{request,now});
+  }));
+  const failed=activities.find(result=>result.status==='rejected');
+  if(failed)throw failed.reason;
   return validateSnapshot({username,updatedAt:now.toISOString(),publicRepos:user.public_repos,stars:sumOwnedStars(repos,username),repositories,contributionTotal:calendar.total,calendarRange:calendar.range,days:calendar.days,sources:{profile:api,contributions:calendarSource}});
 }

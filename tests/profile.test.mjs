@@ -106,6 +106,7 @@ test('retrieves every repository page before counting owned stars',async()=>{
   const page=Array.from({length:100},(_,i)=>repo(`r${i}`,1));
   const calendar=`<div data-from="2025-11-23 00:00:00 UTC" data-to="2026-11-26 23:59:59 UTC"><h2 id="js-contribution-activity-description">0 contributions in the last year</h2>`+snapshot().days.map((day,i)=>`<td data-date="${day.date}" id="d${i}" data-level="0"></td><tool-tip for="d${i}">No contributions on a date.</tool-tip>`).join('')+'</div>';
   const fetcher=async(url)=>{
+    if(url.includes('/commits?'))return Response.json([]);
     if(url.endsWith('/contributions'))return new Response(calendar);
     if(new URL(url).searchParams.get('page')==='1')return Response.json(page);
     if(new URL(url).searchParams.get('page')==='2')return Response.json([repo('last',2)]);

@@ -1,6 +1,6 @@
 {
   "username": "VicissitudeYW",
-  "updatedAt": "2026-12-11T11:36:40.405Z",
+  "updatedAt": "2026-12-12T03:38:47.724Z",
   "publicRepos": 10,
   "stars": 0,
   "repositories": [
@@ -24,7 +24,26 @@
       "pushedAt": "2026-12-11T11:12:09Z",
       "fork": false,
       "archived": false,
-      "disabled": false
+      "disabled": false,
+      "activity": {
+        "source": "https://api.github.com/repos/VicissitudeYW/dsh-btw-explore/commits",
+        "from": "2026-09-20T00:00:00.000Z",
+        "to": "2026-12-12T03:38:47.724Z",
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          5,
+          19,
+          0,
+          7
+        ]
+      }
     },
     {
       "name": "dsh-message-toolbar",
@@ -35,7 +54,26 @@
       "pushedAt": "2026-12-10T04:22:31Z",
       "fork": false,
       "archived": false,
-      "disabled": false
+      "disabled": false,
+      "activity": {
+        "source": "https://api.github.com/repos/VicissitudeYW/dsh-message-toolbar/commits",
+        "from": "2026-09-20T00:00:00.000Z",
+        "to": "2026-12-12T03:38:47.724Z",
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          70,
+          11,
+          8,
+          4,
+          40,
+          14,
+          1,
+          8
+        ]
+      }
     },
     {
       "name": "hp-trackpoint-dataplatform",
@@ -57,7 +95,26 @@
       "pushedAt": "2026-12-06T15:18:13Z",
       "fork": false,
       "archived": false,
-      "disabled": false
+      "disabled": false,
+      "activity": {
+        "source": "https://api.github.com/repos/VicissitudeYW/huiyin-rhine-plugin/commits",
+        "from": "2026-09-20T00:00:00.000Z",
+        "to": "2026-12-12T03:38:47.724Z",
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ]
+      }
     },
     {
       "name": "LaterOn",
@@ -65,7 +122,7 @@
       "description": "有价值的网页，留给 LaterOn。",
       "language": "JavaScript",
       "stars": 0,
-      "pushedAt": "2026-11-25T11:01:33Z",
+      "pushedAt": "2026-12-12T02:54:38Z",
       "fork": true,
       "archived": false,
       "disabled": false
@@ -90,7 +147,26 @@
       "pushedAt": "2026-11-12T07:45:03Z",
       "fork": false,
       "archived": false,
-      "disabled": false
+      "disabled": false,
+      "activity": {
+        "source": "https://api.github.com/repos/VicissitudeYW/TravelArrangeMCP/commits",
+        "from": "2026-09-20T00:00:00.000Z",
+        "to": "2026-12-12T03:38:47.724Z",
+        "counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
     },
     {
       "name": "typora_plugin",
@@ -109,7 +185,7 @@
       "description": null,
       "language": "JavaScript",
       "stars": 0,
-      "pushedAt": "2026-12-10T10:29:36Z",
+      "pushedAt": "2026-12-11T11:36:43Z",
       "fork": false,
       "archived": false,
       "disabled": false
@@ -117,11 +193,36 @@
   ],
   "contributionTotal": 159,
   "calendarRange": {
-    "from": "2025-12-12",
-    "to": "2026-12-11",
-    "kind": "graphql-window"
+    "from": "2025-12-07",
+    "to": "2026-12-12",
+    "kind": "public-calendar"
   },
   "days": [
+    {
+      "date": "2025-12-07",
+      "count": 0,
+      "level": 0
+    },
+    {
+      "date": "2025-12-08",
+      "count": 0,
+      "level": 0
+    },
+    {
+      "date": "2025-12-09",
+      "count": 0,
+      "level": 0
+    },
+    {
+      "date": "2025-12-10",
+      "count": 0,
+      "level": 0
+    },
+    {
+      "date": "2025-12-11",
+      "count": 0,
+      "level": 0
+    },
     {
       "date": "2025-12-12",
       "count": 0,
@@ -1946,10 +2047,15 @@
       "date": "2026-12-11",
       "count": 0,
       "level": 0
+    },
+    {
+      "date": "2026-12-12",
+      "count": 0,
+      "level": 0
     }
   ],
   "sources": {
     "profile": "https://api.github.com/users/VicissitudeYW",
-    "contributions": "https://api.github.com/graphql"
+    "contributions": "https://github.com/users/VicissitudeYW/contributions"
   }
 }

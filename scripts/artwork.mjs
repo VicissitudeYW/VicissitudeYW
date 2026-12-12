@@ -104,27 +104,50 @@ function projectSparkline(activity,x,y,width,height,dark){
   return `<g data-project-activity="${counts.join(',')}"><title>${xml(activitySummary(activity))}</title><path d="M${x} ${y+height}h${plotWidth}" stroke="${t.border}" opacity=".2"/><polyline points="${points}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>${text(x+width-21,y+height-1,'12w',9,`style="color:${t.muted}"`)}</g>`;
 }
 
-function projectBadge(kind,x,y,label,maxWidth,{dark=false,size=11,height=17}={}){
-  const language=kind==='language',iconSize=height-4,pad=4,gap=4,space=pad*2+iconSize+gap;
-  const shown=language?shorten(label,(maxWidth-space)/size):label;
-  const width=Math.min(maxWidth,space+textWidth(shown)*size);
+function projectBadgeMetrics(kind,label,maxWidth,size,height){
+  const language=kind==='language',iconSize=height-4,space=12+iconSize;
+  const shown=language?shorten(label,(maxWidth-space)/size+1e-7):label;
+  return {shown,space,width:Math.min(maxWidth,space+textWidth(shown)*size)};
+}
+
+function projectBadge(kind,x,y,label,maxWidth,{dark=false,size=11,height=17,title=label}={}){
+  const language=kind==='language',iconSize=height-4,pad=4,gap=4;
+  const {shown,space,width}=projectBadgeMetrics(kind,label,maxWidth,size,height);
   const fill=language?(dark?'#303d55':'#e3ebfc'):(dark?'#463b27':'#ffe7a2');
   const border=language?(dark?'#839bc7':'#8499c3'):(dark?'#c6a35a':'#b99135');
   const foreground=language?(dark?'#e1eaff':'#263c5e'):(dark?'#ffe6a6':'#59400f');
   const languageIcons={JavaScript:'javascript',TypeScript:'typescript',Python:'python',Java:'java','C++':'cpp'};
-  const mark=language?icon(languageIcons[label]||(label==='Repository'?'repository':'coding'),pad,2,iconSize):
+  const mark=language?icon(languageIcons[title]||(title==='Repository'?'repository':'coding'),pad,2,iconSize):
     `<g data-icon="star" transform="translate(${pad} 2) scale(${iconSize/24})"><path d="m12 2 3.1 6.3 7 .9-5 4.9 1.2 7-6.3-3.3-6.3 3.3 1.2-7-5-4.9 7-.9z" fill="${C.yellow}" stroke="${dark?'#ffe6a6':'#805b13'}" stroke-width="1.6" stroke-linejoin="round"/></g>`;
   const fit=language||textWidth(shown)*size>maxWidth-space?` textLength="${Math.max(1,width-space)}" lengthAdjust="spacingAndGlyphs"`:'';
-  return `<g data-project-meta="${kind}" transform="translate(${x} ${y})"><title>${xml(language?label:`Stars: ${label}`)}</title>${rect(0,0,width,height,fill,`rx="4" stroke="${border}" stroke-width=".8"`)}${mark}${text(pad+iconSize+gap,(height+size*.7)/2,shown,size,`style="color:${foreground}" font-weight="600"${fit}`)}</g>`;
+  return `<g data-project-meta="${kind}" transform="translate(${x} ${y})"><title>${xml(language?title:`Stars: ${label}`)}</title>${rect(0,0,width,height,fill,`rx="5" stroke="${border}" stroke-width="1"`)}${mark}${text(pad+iconSize+gap,(height+size*.7)/2,shown,size,`style="color:${foreground}" font-weight="600"${fit}`)}</g>`;
 }
 
 function projectMetadata(project,{dark,mobile,compact,tx}){
   const x=mobile?14:tx,width=mobile?128:compact?86:150;
-  const languageY=mobile?188:compact?111:90,starsY=mobile?205:compact?130:109;
-  const size=compact?10:11,height=mobile?15:17;
+  const y=mobile?188:compact?121:92,gap=compact?4:6;
+  const size=compact?9.5:mobile?10.5:11,height=mobile?15:17;
+  const language=project.language||'Repository';
+  const compactLanguage={JavaScript:'JS',TypeScript:'TS',Python:'Py',Java:'Java','C++':'C++'}[language]||language;
   const stars=[Number(project.stars||0).toLocaleString('en-US'),project.fork?'Fork':null].filter(Boolean).join(' · ');
-  return projectBadge('language',x,languageY,project.language||'Repository',width,{dark,size,height})+
-    projectBadge('stars',x,starsY,stars,width,{dark,size:compact?10:10.5,height:mobile?13:15});
+  const languageLabel=compact?compactLanguage:language;
+  const languageWidth=projectBadgeMetrics('language',languageLabel,width,size,height).width;
+  const starsSize=compact?9.5:10.5;
+  const starsWidth=projectBadgeMetrics('stars',stars,width,starsSize,height).width;
+  let languageMaxWidth=languageWidth,fittedStarsWidth=starsWidth;
+  if(languageWidth+gap+starsWidth>width){
+    const minLanguageWidth=Math.min(languageWidth,compact?24:32);
+    const minStarsWidth=Math.min(starsWidth,compact?26:34);
+    languageMaxWidth=Math.max(minLanguageWidth,Math.min(languageWidth,width-minStarsWidth-gap));
+    const fittedLanguageWidth=projectBadgeMetrics('language',languageLabel,languageMaxWidth,size,height).width;
+    fittedStarsWidth=Math.min(starsWidth,width-fittedLanguageWidth-gap);
+  }
+  const fittedLanguageWidth=projectBadgeMetrics('language',languageLabel,languageMaxWidth,size,height).width;
+  const starsX=Number((fittedLanguageWidth+gap).toFixed(2));
+  return `<g data-project-metadata="row" transform="translate(${x} ${y})">`+
+    projectBadge('language',0,0,languageLabel,languageMaxWidth,{dark,size,height,title:language})+
+    projectBadge('stars',starsX,0,stars,fittedStarsWidth,{dark,size:starsSize,height})+
+    `</g>`;
 }
 
 export function renderProject(project,{dark=false,mobile=false,compact=false}={}) {

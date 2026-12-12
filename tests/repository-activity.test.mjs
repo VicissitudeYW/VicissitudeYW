@@ -119,7 +119,7 @@ test('renders twelve truthful points and a zero flatline in every existing card 
     assert.ok(points.every(([x,y])=>x>=0&&x<w&&y>=0&&y<h));
     assert.ok(points[11][1]<points[0][1]);
     if(options.mobile){
-      const footerY=Number(svg.match(/data-project-meta="language" transform="translate\(14 (\d+)\)"/)[1]);
+      const footerY=Number(svg.match(/data-project-metadata="row" transform="translate\(14 (\d+)\)"/)[1]);
       assert.ok(points.every(([,y])=>y+2<=footerY),'Keep the activity stroke clear of the language badge');
     }
     assert.match(svg,/近12周默认分支提交 36 次（不含合并提交）/);
@@ -127,6 +127,34 @@ test('renders twelve truthful points and a zero flatline in every existing card 
     const zero=renderProject({...project,activity:activity()},{...options,dark});
     const zeroY=zero.match(/<polyline points="([^"]+)"/)[1].split(' ').map(pair=>pair.split(',')[1]);
     assert.equal(new Set(zeroY).size,1);
+  }
+});
+
+test('aligns language and Stars on one row within the free space beside each activity sparkline',()=>{
+  for(const language of ['JavaScript','Jupyter Notebook','Very Long Programming Language Name'])for(const stars of [0,1234,Number.MAX_SAFE_INTEGER])for(const options of [{},{compact:true},{mobile:true}])for(const dark of [false,true]){
+    const output=renderProject({name,description:'真实说明',language,stars,fork:true,activity:activity()},{...options,dark});
+    const row=output.match(/data-project-metadata="row" transform="translate\((\d+) (\d+)\)"/);
+    const badges=[...output.matchAll(/<g data-project-meta="(language|stars)" transform="translate\((\d+(?:\.\d+)?) (\d+)\)"><title>[^<]*<\/title><rect x="0" y="0" width="([\d.]+)/g)];
+    assert.ok(row,`Missing joined metadata rail: ${JSON.stringify(options)}`);
+    assert.equal(badges.length,2);
+    assert.deepEqual(badges.map(match=>match[1]),['language','stars']);
+    assert.equal(badges[0][3],badges[1][3],'Keep language and Stars on one baseline');
+    assert.ok(Number(badges[1][2])>Number(badges[0][2]),'Place the Stars pill after the language pill');
+    const rowX=Number(row[1]),rowY=Number(row[2]),metadataRight=Number(row[1])+(options.mobile?128:options.compact?86:150);
+    const cardWidth=options.mobile?156:options.compact?260:400;
+    const [sparklineX]=options.mobile?[14]:options.compact?[170]:[268];
+    const occupiedRight=rowX+Number(badges[1][2])+Number(badges[1][4]);
+    assert.ok(occupiedRight<=metadataRight+1e-7,'Keep metadata within its allocated rail');
+    if(options.mobile)assert.ok(rowY>=186,'Keep the mobile metadata row below the activity sparkline');
+    else assert.ok(metadataRight<=sparklineX,'Keep metadata clear of the activity sparkline');
+    assert.ok(rowX>=0&&metadataRight<=cardWidth);
+    if(options.compact&&language==='JavaScript'){
+      assert.match(output,/data-project-meta="language"[^]*?<title>JavaScript<\/title>/);
+      assert.match(output,/data-icon="javascript"/);
+      assert.match(output,/data-icon="javascript"[^]*?<\/g><text[^>]*>JS<\/text>/);
+    }
+    const visible=[...output.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map(match=>match[1]);
+    assert.ok(visible.includes(`${stars.toLocaleString('en-US')} · Fork`),`Never shorten Stars/Fork: ${stars}`);
   }
 });
 

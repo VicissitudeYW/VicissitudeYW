@@ -116,12 +116,18 @@ test('renders twelve truthful points and a zero flatline in every existing card 
     const [w,h]=svg.match(/viewBox="0 0 (\d+) (\d+)"/).slice(1).map(Number);
     assert.deepEqual([w,h],options.mobile?[156,224]:options.compact?[260,154]:[400,132]);
     const points=svg.match(/<polyline points="([^"]+)"/)[1].split(' ').map(pair=>pair.split(',').map(Number));
+    const arrow=svg.match(/<text x="([\d.]+)" y="([\d.]+)" font-size="17"[^>]*>↗<\/text>/);
+    assert.ok(arrow,'Keep the repository link arrow visible');
+    assert.deepEqual(arrow.slice(1).map(Number),[w-(options.mobile?29:27),24],'Place the arrow at the top-right on every card size');
     assert.equal(points.length,12);
     assert.ok(points.every(([x,y])=>x>=0&&x<w&&y>=0&&y<h));
+    assert.deepEqual([points[0][0],points.at(-1)[0]],options.mobile?[14,142]:options.compact?[170,234]:[268,370],'Use the full lower-right activity area');
+    assert.ok(Number(arrow[2])+17<Math.min(...points.map(([,y])=>y)),'Keep the activity plot below the top-right arrow');
     assert.ok(points[11][1]<points[0][1]);
     if(options.mobile){
       const footerY=Number(svg.match(/data-project-metadata="row" transform="translate\(14 (\d+)\)"/)[1]);
-      assert.ok(points.every(([,y])=>y+2<=footerY),'Keep the activity stroke clear of the language badge');
+      const strokeWidth=Number(svg.match(/<polyline points="[^"]+"[^>]*stroke-width="([\d.]+)"/)[1]);
+      assert.ok(Math.max(...points.map(([,y])=>y))+strokeWidth/2<footerY,'Keep the activity stroke clear of the language badge');
     }
     assert.match(svg,/近12周默认分支提交 36 次（不含合并提交）/);
     assert.doesNotMatch(svg,/<animate/);
@@ -143,7 +149,8 @@ test('aligns language and Stars on one row within the free space beside each act
     assert.ok(Number(badges[1][2])>Number(badges[0][2]),'Place the Stars pill after the language pill');
     const rowX=Number(row[1]),rowY=Number(row[2]),metadataRight=Number(row[1])+(options.mobile?128:options.compact?86:150);
     const cardWidth=options.mobile?156:options.compact?260:400;
-    const [sparklineX]=options.mobile?[14]:options.compact?[170]:[268];
+    const sparklinePoints=output.match(/<polyline points="([^"]+)"/)[1].split(' ').map(pair=>pair.split(',').map(Number));
+    const sparklineX=Math.min(...sparklinePoints.map(([x])=>x));
     const occupiedRight=rowX+Number(badges[1][2])+Number(badges[1][4]);
     assert.ok(occupiedRight<=metadataRight+1e-7,'Keep metadata within its allocated rail');
     if(options.mobile)assert.ok(rowY>=186,'Keep the mobile metadata row below the activity sparkline');

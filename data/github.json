@@ -1,6 +1,6 @@
 {
   "username": "VicissitudeYW",
-  "updatedAt": "2026-12-12T03:38:47.724Z",
+  "updatedAt": "2026-12-12T04:58:16.492Z",
   "publicRepos": 10,
   "stars": 0,
   "repositories": [
@@ -28,7 +28,7 @@
       "activity": {
         "source": "https://api.github.com/repos/VicissitudeYW/dsh-btw-explore/commits",
         "from": "2026-09-20T00:00:00.000Z",
-        "to": "2026-12-12T03:38:47.724Z",
+        "to": "2026-12-12T04:58:16.492Z",
         "counts": [
           0,
           0,
@@ -58,7 +58,7 @@
       "activity": {
         "source": "https://api.github.com/repos/VicissitudeYW/dsh-message-toolbar/commits",
         "from": "2026-09-20T00:00:00.000Z",
-        "to": "2026-12-12T03:38:47.724Z",
+        "to": "2026-12-12T04:58:16.492Z",
         "counts": [
           0,
           0,
@@ -99,7 +99,7 @@
       "activity": {
         "source": "https://api.github.com/repos/VicissitudeYW/huiyin-rhine-plugin/commits",
         "from": "2026-09-20T00:00:00.000Z",
-        "to": "2026-12-12T03:38:47.724Z",
+        "to": "2026-12-12T04:58:16.492Z",
         "counts": [
           0,
           0,
@@ -151,7 +151,7 @@
       "activity": {
         "source": "https://api.github.com/repos/VicissitudeYW/TravelArrangeMCP/commits",
         "from": "2026-09-20T00:00:00.000Z",
-        "to": "2026-12-12T03:38:47.724Z",
+        "to": "2026-12-12T04:58:16.492Z",
         "counts": [
           0,
           0,
@@ -185,49 +185,19 @@
       "description": null,
       "language": "JavaScript",
       "stars": 0,
-      "pushedAt": "2026-12-11T11:36:43Z",
+      "pushedAt": "2026-12-12T04:58:08Z",
       "fork": false,
       "archived": false,
       "disabled": false
     }
   ],
-  "contributionTotal": 159,
+  "contributionTotal": 161,
   "calendarRange": {
-    "from": "2025-12-07",
+    "from": "2025-12-13",
     "to": "2026-12-12",
-    "kind": "public-calendar"
+    "kind": "graphql-window"
   },
   "days": [
-    {
-      "date": "2025-12-07",
-      "count": 0,
-      "level": 0
-    },
-    {
-      "date": "2025-12-08",
-      "count": 0,
-      "level": 0
-    },
-    {
-      "date": "2025-12-09",
-      "count": 0,
-      "level": 0
-    },
-    {
-      "date": "2025-12-10",
-      "count": 0,
-      "level": 0
-    },
-    {
-      "date": "2025-12-11",
-      "count": 0,
-      "level": 0
-    },
-    {
-      "date": "2025-12-12",
-      "count": 0,
-      "level": 0
-    },
     {
       "date": "2025-12-13",
       "count": 0,
@@ -2050,12 +2020,12 @@
     },
     {
       "date": "2026-12-12",
-      "count": 0,
-      "level": 0
+      "count": 2,
+      "level": 1
     }
   ],
   "sources": {
     "profile": "https://api.github.com/users/VicissitudeYW",
-    "contributions": "https://github.com/users/VicissitudeYW/contributions"
+    "contributions": "https://api.github.com/graphql"
   }
 }

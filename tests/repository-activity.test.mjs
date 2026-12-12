@@ -119,8 +119,8 @@ test('renders twelve truthful points and a zero flatline in every existing card 
     assert.ok(points.every(([x,y])=>x>=0&&x<w&&y>=0&&y<h));
     assert.ok(points[11][1]<points[0][1]);
     if(options.mobile){
-      const footerY=Number(svg.match(/<text x="14" y="(\d+)" font-size="12"[^>]*>JavaScript/)[1]);
-      assert.ok(points.every(([,y])=>y+2<=footerY-12),'Keep the activity stroke clear of the language label');
+      const footerY=Number(svg.match(/data-project-meta="language" transform="translate\(14 (\d+)\)"/)[1]);
+      assert.ok(points.every(([,y])=>y+2<=footerY),'Keep the activity stroke clear of the language badge');
     }
     assert.match(svg,/近12周默认分支提交 36 次（不含合并提交）/);
     assert.doesNotMatch(svg,/<animate/);
@@ -147,8 +147,20 @@ test('keeps complete Stars and Fork metadata beside activity, shortening only th
     for(const options of [{},{compact:true},{mobile:true}])for(const dark of [false,true]){
       const output=renderProject({name,description:'真实说明',language:'Jupyter Notebook',stars,fork:true,activity:activity()},{...options,dark});
       const visible=[...output.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map(m=>m[1].replace(/\s+/g,' '));
-      assert.ok(visible.includes(`☆ ${stars.toLocaleString('en-US')} · Fork`),`Missing complete Stars/Fork: ${stars}, ${JSON.stringify(options)}`);
+      assert.ok(visible.includes(`${stars.toLocaleString('en-US')} · Fork`),`Missing complete Stars/Fork: ${stars}, ${JSON.stringify(options)}`);
+      assert.match(output,/data-project-meta="stars"[\s\S]*data-icon="star"/);
     }
+  }
+});
+
+test('constrains wide language labels to the available badge text area on every card size',()=>{
+  for(const language of ['MDX','HTML','MATLAB','Very Long Programming Language Name'])for(const options of [{},{compact:true},{mobile:true}])for(const dark of [false,true]){
+    const output=renderProject({name,description:'真实说明',language,stars:0,fork:false,activity:activity()},{...options,dark});
+    const badge=output.match(/data-project-meta="language" transform="translate\(([^)]+)\)"[\s\S]*?<rect x="0" y="0" width="([\d.]+)" height="[\d.]+"[\s\S]*?<text x="([\d.]+)" y="[\d.]+" font-size="[\d.]+"[^>]* textLength="([\d.]+)"/);
+    assert.ok(badge,`Language badge is missing a fitted text length: ${language}`);
+    const [,position,badgeWidth,textX,textLength]=badge;
+    assert.ok(Number(textLength)>0);
+    assert.ok(Number(textX)+Number(textLength)<=Number(badgeWidth)-4+1e-7,`${language} extends past its label badge padding at ${position}`);
   }
 });
 

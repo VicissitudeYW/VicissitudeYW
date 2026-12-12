@@ -112,6 +112,7 @@ test('renders twelve truthful points and a zero flatline in every existing card 
   for(const options of [{},{compact:true},{mobile:true}])for(const dark of [false,true]){
     const counts=[0,1,0,3,0,5,0,7,0,9,0,11];
     const svg=renderProject({...project,activity:activity(counts)},{...options,dark});
+    assert.doesNotMatch(svg,/>12w</);
     const [w,h]=svg.match(/viewBox="0 0 (\d+) (\d+)"/).slice(1).map(Number);
     assert.deepEqual([w,h],options.mobile?[156,224]:options.compact?[260,154]:[400,132]);
     const points=svg.match(/<polyline points="([^"]+)"/)[1].split(' ').map(pair=>pair.split(',').map(Number));

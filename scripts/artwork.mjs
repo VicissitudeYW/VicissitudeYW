@@ -101,7 +101,7 @@ function projectSparkline(activity,x,y,width,height,dark){
   const counts=activity.counts,peak=Math.max(1,...counts),plotWidth=width-27;
   const points=counts.map((count,i)=>`${(x+i*plotWidth/11).toFixed(2)},${(y+height-count/peak*height).toFixed(2)}`).join(' ');
   const color=dark?C.mint:'#28745e',t=theme(dark);
-  return `<g data-project-activity="${counts.join(',')}"><title>${xml(activitySummary(activity))}</title><path d="M${x} ${y+height}h${plotWidth}" stroke="${t.border}" opacity=".2"/><polyline points="${points}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>${text(x+width-21,y+height-1,'12w',9,`style="color:${t.muted}"`)}</g>`;
+  return `<g data-project-activity="${counts.join(',')}"><title>${xml(activitySummary(activity))}</title><path d="M${x} ${y+height}h${plotWidth}" stroke="${t.border}" opacity=".2"/><polyline points="${points}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 }
 
 function projectBadgeMetrics(kind,label,maxWidth,size,height){

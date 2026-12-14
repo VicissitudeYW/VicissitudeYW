@@ -7,7 +7,14 @@
   "exploring": ["LLMs", "AI Agents", "Agent Coding"],
   "projectArt": {
     "dsh-btw-explore": "explore",
-    "dsh-message-toolbar": "toolbar"
+    "dsh-message-toolbar": "toolbar",
+    "huiyin-rhine-plugin": "plugins",
+    "TravelArrangeMCP": "travel",
+    "awesome-dsh-plugin": "layers",
+    "hp-trackpoint-dataplatform": "analytics",
+    "LaterOn": "later",
+    "MyPaste": "clipboard",
+    "typora_plugin": "notebook"
   },
   "palette": {
     "cream": "#fff4d9",

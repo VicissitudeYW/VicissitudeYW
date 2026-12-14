@@ -5,6 +5,7 @@ import {renderHero,renderProject,renderMore,renderTech,renderStats,renderHeatmap
 import {validateSnapshot} from './github-data.mjs';
 import {selectProjects} from './projects.mjs';
 import {activitySummary} from './repository-activity.mjs';
+import {assignProjectArtwork} from './project-art.mjs';
 
 export const projectRoot=fileURLToPath(new URL('..',import.meta.url));
 
@@ -32,9 +33,8 @@ export function buildProfileFiles(profile,snapshot) {
   files['assets/header-mobile.svg']=renderHero(profile,{mobile:true});
   variants('assets/tech',o=>renderTech(profile,o));
   const selected=selectProjects(snapshot.repositories,profile.username);
-  selected.forEach((project,i)=>{
+  assignProjectArtwork(selected,profile.projectArt).forEach((card,i)=>{
     const base=`assets/generated/project-${i+1}`;
-    const card={...project,art:profile.projectArt?.[project.name]};
     variants(base,o=>renderProject(card,o));
     for(const dark of [false,true])files[`${base}-compact${dark?'-dark':''}.svg`]=renderProject(card,{compact:true,dark});
   });

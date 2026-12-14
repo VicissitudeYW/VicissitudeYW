@@ -39,7 +39,8 @@ npm run check
 
 - 编辑 `profile.json`，然后运行 `npm run build`；README 与 SVG 是生成文件，不要只手改它们。
 - `languages` 为 Python、Java；`exploring` 表达正在探索的 LLMs、AI Agents 和 Agent Coding。
-- `projects` 保存指定仓库的名称、中文简介与插画 override，不控制入选名单；`cardLines` 是两行短介绍。当前三项介绍均有对应公开 README 依据。
+- 项目名称和描述取自 GitHub 仓库的 `name` 和 `description`。直接在对应仓库修改名称或 About 描述，下次成功刷新后卡片和图片替代文字就会同步。未填描述时省略介绍。
+- `projectArt` 按仓库名指定插画。未配置的仓库使用通用插画。
 - 入选名单来自 `data/github.json` 的完整 `repositories`：排除 Profile 自身、归档及 disabled；原创仓库 Stars 前两名优先（同分按最近推送），再按 `pushedAt` 补原创到四个；原创不足才按推送时间补 Fork，并在卡片标注 Fork。少于四个合格仓库时展示实际数量。
 - More 为原生链接，打开 `https://github.com/VicissitudeYW?tab=repositories`。卡片使用固定 `project-1` 至 `project-4` 槽位，避免仓库名变更产生无限遗留文件。
 - 近况便签已移除；`typingText` 是打字机标题。当前文案显著加长后请重新检查排版。
@@ -54,7 +55,7 @@ npm run check
 | 文件 | 用途 |
 | --- | --- |
 | `README.md` | 展示到 GitHub 个人主页的正式内容 |
-| `profile.json` | 个人文案、项目介绍和技术标签 |
+| `profile.json` | 个人文案、项目插画映射和技术标签 |
 | `assets/` | 孟菲斯 SVG 配图；`generated/` 内为项目卡、真实统计和静态贡献热力图 |
 | `data/github.json` | 完整公开仓库元数据、贡献日历及采集时间、来源 |
 | `scripts/artwork.mjs` | SVG 视觉和动效实现 |

@@ -156,18 +156,24 @@ export function renderProject(project,{dark=false,mobile=false,compact=false}={}
     `<path d="M24 66h24m0 0V42h22m-22 24v25h22" fill="none" stroke="${C.ink}" stroke-width="3"/>${circle(24,66,9,C.yellow,`stroke="${C.ink}" stroke-width="2"`)}${circle(72,42,11,C.cream,`stroke="${C.ink}" stroke-width="2"`)}${circle(72,91,11,C.pink,`stroke="${C.ink}" stroke-width="2"`)}${circle(72,42,4,C.blue)}${circle(72,91,4,C.ink)}`:
     toolbar?`<g transform="rotate(-7 52 66)">${rect(14,40,76,47,C.yellow,`rx="5" stroke="${C.ink}" stroke-width="2"`)}${rect(22,48,60,19,C.cream,`rx="2" stroke="${C.ink}" stroke-width="1.5"`)}${circle(33,58,5,C.pink,`stroke="${C.ink}" stroke-width="2"`)}<path d="M45 58h10m8-4 6 4-6 4" fill="none" stroke="${C.ink}" stroke-width="2"/>${rect(34,75,34,12,C.mint,`stroke="${C.ink}" stroke-width="1.5"`)}</g>`:
     `<g transform="rotate(-6 52 64)">${rect(22,36,61,57,C.cream,`rx="5" stroke="${C.ink}" stroke-width="2"`)}${rect(22,36,61,13,C.yellow,`stroke="${C.ink}" stroke-width="2"`)}<path d="m42 60-10 9 10 9m20-18 10 9-10 9m-8-23-5 27" fill="none" stroke="${C.blue}" stroke-width="3" stroke-linejoin="round"/></g>`;
-  const title=project.displayName||project.name,description=project.description||'一个正在生长的想法，点击查看仓库。';
+  const title=project.name,description=project.description?.trim()||'';
   const accessibleDescription=[description,`语言：${project.language||'未标注'}；Stars：${Number(project.stars||0).toLocaleString('en-US')}${project.fork?'；Fork':''}。`,activitySummary(project.activity)].filter(Boolean).join(' ');
   const accent=explore?C.mint:toolbar?C.pink:C.yellow;
   const metadata=projectMetadata(project,{dark,mobile,compact,tx});
   if(mobile){
-    const titleLines=wrap(title.replace(/([a-z])([A-Z])/g,'$1 $2'),(w-28)/16,2);
-    const descLines=wrap(project.cardLines?.join('')||description,(w-28)/15,4);
-    return svg(w,h,title,accessibleDescription,`<defs><clipPath id="card"><rect x="4" y="5" width="${w-8}" height="${h-10}" rx="5"/></clipPath></defs><g color="${t.text}">${frame(w,h,t)}<g clip-path="url(#card)">${rect(5,6,w-10,36,accent)}<g transform="translate(2 -8) scale(.44)">${art}</g>${checker(w-58,26,54,16,8)}<path d="M5 42h${w-10}" stroke="${t.border}"/></g>${lines(14,65,titleLines,16,19,'font-weight="750"')}${lines(14,106,descLines,15,20)}${projectSparkline(project.activity,14,174,w-28,12,dark)}${metadata}${text(w-29,24,'↗',17,`style="color:${C.ink}"`)}</g>`);
+    const titleLines=wrap(title,(w-28)/16,2);
+    const descLines=wrap(description,(w-28)/15,4);
+    const titleY=description?65:112-(titleLines.length-1)*10;
+    return svg(w,h,title,accessibleDescription,`<defs><clipPath id="card"><rect x="4" y="5" width="${w-8}" height="${h-10}" rx="5"/></clipPath></defs><g color="${t.text}">${frame(w,h,t)}<g clip-path="url(#card)">${rect(5,6,w-10,36,accent)}<g transform="translate(2 -8) scale(.44)">${art}</g>${checker(w-58,26,54,16,8)}<path d="M5 42h${w-10}" stroke="${t.border}"/></g>${lines(14,titleY,titleLines,16,19,'font-weight="750"')}${lines(14,106,descLines,15,20)}${projectSparkline(project.activity,14,174,w-28,12,dark)}${metadata}${text(w-29,24,'↗',17,`style="color:${C.ink}"`)}</g>`);
   }
-  const descSize=compact?15:14,titleSize=compact?16:18;
-  const descLines=compact?wrap(project.cardLines?.join('')||description,(w-tx-16)/descSize,3):project.cardLines?project.cardLines.flatMap(line=>wrap(line,(w-tx-18)/descSize)).slice(0,2):wrap(description,(w-tx-18)/descSize);
-  return svg(w,h,title,accessibleDescription,`<defs><clipPath id="card"><rect x="4" y="5" width="${w-8}" height="${h-10}" rx="5"/></clipPath></defs><g color="${t.text}">${frame(w,h,t)}<g clip-path="url(#card)">${rect(5,6,split-5,h-12,accent)}<g transform="scale(${compact?.55:.82} 1)">${art}</g><path d="M${split} 5v${h-10}" stroke="${t.border}"/>${checker(5,h-21,split-5,16,8)}</g>${text(tx,35,shorten(title,(w-tx-32)/titleSize),titleSize,'font-weight="750"')}${lines(tx,60,descLines,descSize,21)}${metadata}${projectSparkline(project.activity,compact?170:268,compact?118:96,compact?64:102,compact?22:19,dark)}${text(w-27,24,'↗',17,`style="color:${dark?C.mint:C.blue}"`)}</g>`);
+  const descWidth=w-tx-(compact?16:18),titleSize=compact?16:18;
+  const descSize=compact && textWidth(description)*14>descWidth?15:14;
+  const descLines=wrap(description,descWidth/descSize,compact?3:2);
+  const titleWidth=w-tx-32;
+  const shownTitle=shorten(title,titleWidth/(titleSize*.85));
+  const fit=textWidth(shownTitle)*titleSize>titleWidth?` textLength="${titleWidth}" lengthAdjust="spacingAndGlyphs"`:'';
+  const titleY=description?35:compact?67:55;
+  return svg(w,h,title,accessibleDescription,`<defs><clipPath id="card"><rect x="4" y="5" width="${w-8}" height="${h-10}" rx="5"/></clipPath></defs><g color="${t.text}">${frame(w,h,t)}<g clip-path="url(#card)">${rect(5,6,split-5,h-12,accent)}<g transform="scale(${compact?.55:.82} 1)">${art}</g><path d="M${split} 5v${h-10}" stroke="${t.border}"/>${checker(5,h-21,split-5,16,8)}</g>${text(tx,titleY,shownTitle,titleSize,`font-weight="750"${fit}`)}${lines(tx,60,descLines,descSize,21)}${metadata}${projectSparkline(project.activity,compact?170:268,compact?118:96,compact?64:102,compact?22:19,dark)}${text(w-27,24,'↗',17,`style="color:${dark?C.mint:C.blue}"`)}</g>`);
 }
 
 export function renderMore({dark=false}={}){

@@ -31,21 +31,23 @@ export function buildProfileFiles(profile,snapshot) {
   files['assets/header.svg']=renderHero(profile);
   files['assets/header-mobile.svg']=renderHero(profile,{mobile:true});
   variants('assets/tech',o=>renderTech(profile,o));
-  const selected=selectProjects(snapshot.repositories,profile.username).map(repo=>{
-    const override=profile.projects.find(project=>project.name===repo.name);
-    return {...repo,...(override?{displayName:override.displayName,description:override.description,cardLines:override.cardLines,art:override.art}:{})};
-  });
+  const selected=selectProjects(snapshot.repositories,profile.username);
   selected.forEach((project,i)=>{
     const base=`assets/generated/project-${i+1}`;
-    variants(base,o=>renderProject(project,o));
-    for(const dark of [false,true])files[`${base}-compact${dark?'-dark':''}.svg`]=renderProject(project,{compact:true,dark});
+    const card={...project,art:profile.projectArt?.[project.name]};
+    variants(base,o=>renderProject(card,o));
+    for(const dark of [false,true])files[`${base}-compact${dark?'-dark':''}.svg`]=renderProject(card,{compact:true,dark});
   });
   for(const dark of [false,true])files[`assets/more${dark?'-dark':''}.svg`]=renderMore({dark});
   variants('assets/generated/stats',o=>renderStats(snapshot,o));
   variants('assets/generated/heatmap',o=>renderHeatmap(snapshot,o));
-  const projectLinks=selected.map((project,i)=>`<a href="${xml(project.url)}">${picture(`assets/generated/project-${i+1}`,[`${project.displayName||project.name}${project.fork?' (Fork)':''} — ${project.description||'查看公开仓库'}`,activitySummary(project.activity)].filter(Boolean).join('；'),{width:'50%',inline:true,compact:true})}</a>`);
+  const projectLinks=selected.map((project,i)=>{
+    const label=[project.name+(project.fork?' (Fork)':''),project.description?.trim()].filter(Boolean).join(' — ');
+    const alt=[label,activitySummary(project.activity)].filter(Boolean).join('；');
+    return `<a href="${xml(project.url)}">${picture(`assets/generated/project-${i+1}`,alt,{width:'50%',inline:true,compact:true})}</a>`;
+  });
   const projects=Array.from({length:Math.ceil(projectLinks.length/2)},(_,row)=>`<p>${projectLinks.slice(row*2,row*2+2).join('')}</p>`).join('\n\n');
-  files['README.md']=`<!-- Generated from profile.json. Edit the configuration, then run npm run build. -->
+  files['README.md']=`<!-- Generated from profile.json and data/github.json. Run npm run build to regenerate. -->
 ${picture('assets/header',`${profile.displayName} — ${profile.typingText}；${profile.bio}`,{dark:false})}
 
 ### Selected Projects

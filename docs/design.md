@@ -11,7 +11,7 @@
 - 完整简介作为静态正文并入头图，桌面与手机分别换行，并随行数增加高度；README 不再重复裸露简介段落。
 - 技术栈明确写 Python、Java；LLMs、AI Agents、Agent Coding 作为探索方向，不增加未经确认的框架熟练度。
 - 默认动态展示 4 个项目：排除 Profile 自身、归档及 disabled 仓库，原创优先，先取 Stars 前两名，再按最近代码推送补齐；原创不足时用活跃 Fork 补足并标注。More 打开全部仓库。
-- `dsh-btw-explore`、`dsh-message-toolbar`、`TravelArrangeMCP` 的中文介绍以已读取的公开 README 为依据，作为动态项目的文案 override。
+- 项目卡直接使用 GitHub 公开仓库的原名和 About 描述。未填写描述时只显示标题和已有元数据。过长内容在卡片内换行或省略，图片替代文字保留完整原文。
 - 不再展示近况便签；项目后直接接 Languages / Exploring。
 - 设计内所有文字优先使用「苹方 PingFang SC」，再按设备回退至系统中文无衬线字体。
 
@@ -23,7 +23,7 @@ GitHub 会清理 README HTML 中的脚本、内联样式及 class/id，因此不
 
 源码分工：
 
-- `profile.json`：正式文案、技术栈、项目介绍 override 和配色。
+- `profile.json`：个人简介、技术栈、项目插画映射和配色。
 - `scripts/artwork.mjs`：头图、项目卡、图标贴纸、统计与真实贡献热力图的 SVG 渲染。
 - `scripts/projects.mjs`：结合 Stars 与 `pushedAt` 的确定性选仓库规则，Fork 仅补足缺位。
 - `scripts/build-profile.mjs`：从配置生成静态配图与 README。

@@ -14,7 +14,7 @@ for(const [name,content]of Object.entries(expected)){
     assert.match(content,/^<svg\b/);
     assert.match(content,/<title[^>]*>[^<]+<\/title>/);
     assert.match(content,/<desc[^>]*>[^<]+<\/desc>/);
-    assert.doesNotMatch(content.replace('http://www.w3.org/2000/svg',''),/<script\b|<foreignObject\b|\bon\w+=|<!ENTITY|<image\b|https?:\/\//i);
+    assert.doesNotMatch(content,/<script\b|<foreignObject\b|\bon\w+=|<!ENTITY|<image\b|\b(?:href|src|xlink:href)=\s*["']https?:\/\//i);
   }
 }
 const readme=expected['README.md'];

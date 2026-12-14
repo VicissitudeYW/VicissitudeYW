@@ -60,6 +60,36 @@ test('builds four fixed project slots and a real More link without stale snake a
   assert.ok(files['assets/generated/heatmap-mobile-dark.svg']);
   assert.doesNotMatch(Object.keys(files).join('\n'),/snake|assets\/dsh-|assets\/now/);
 });
+test('uses the original repository name and About text in every card and README link',()=>{
+  const name='dsh-message-toolbar';
+  const config={...profile,projects:[{name,displayName:'Local alias',description:'Local copy',cardLines:['Local line']}]};
+  for(const description of ['工具栏 & <AI>', '新描述', null, '   ']){
+    const files=buildProfileFiles(config,snapshot([repo(name,{description})]));
+    const about=description?.trim()||'';
+    const alt=files['README.md'].match(/project-1\.svg" alt="([^"]+)"/)[1];
+    assert.equal(alt,xml(about?`${name} — ${about}`:name));
+    const cards=Object.entries(files).filter(([path])=>path.includes('/project-1'));
+    assert.equal(cards.length,6);
+    for(const [path,svg] of cards){
+      assert.ok(svg.includes(`<title id="title">${name}</title>`),path);
+      const visible=[...svg.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map(m=>m[1]).join('');
+      assert.ok(visible.startsWith(name+xml(about)),path);
+      assert.ok(svg.includes(`<desc id="desc">${about?xml(about)+' ':''}语言：`),path);
+      assert.doesNotMatch(svg,/Local |正在生长|查看仓库|>null</);
+    }
+  }
+});
+test('keeps mixed-case repository names intact across mobile line breaks',()=>{
+  const svg=renderProject(repo('TravelArrangeMCP'),{mobile:true});
+  const heading=[...svg.matchAll(/<text\b[^>]*font-weight="750"[^>]*>([^<]*)<\/text>/g)].map(m=>m[1]).join('');
+  assert.equal(heading,'TravelArrangeMCP');
+});
+test('allows a native About URL as text without allowing external SVG references',()=>{
+  const data=snapshot([repo('linked-repo',{description:'Docs: https://example.com/a?b=1&c=2'})]);
+  const files=buildProfileFiles(profile,data);
+  assert.match(files['assets/generated/project-1.svg'],/https:\/\/example\.com\/a\?b=1&amp;c=2/);
+  assert.doesNotMatch(files['assets/generated/project-1.svg'],/\b(?:href|src|xlink:href)=\s*["']https?:\/\//i);
+});
 test('heatmap preserves UTC weekday positions, true levels, and unique dates with labels',()=>{
   const data=snapshot();data.days[0]={...data.days[0],count:4,level:2};data.contributionTotal=4;
   for(const dark of [false,true]){
